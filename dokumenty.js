@@ -320,7 +320,7 @@ async function makePdf(d,btn){
   try{
     await loadPdf();
     const blob=await new Promise(ok=>pdfMake.createPdf(pdfDef(d)).getBlob(ok));
-    const file=new File([blob],d.file,{type:'application/pdf'});
+    const file=new File([blob],d.file,{type:'application/pdf'}); if(window.pkPdfReady){window.pkPdfReady(file,d.file);return}
     if(isTouch()&&navigator.canShare&&navigator.canShare({files:[file]})){
       try{await navigator.share({files:[file],title:d.title});return}catch(e){if(e&&e.name==='AbortError')return}
     }
