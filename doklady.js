@@ -92,7 +92,7 @@ function showReady(file,name){
   const url=URL.createObjectURL(file);
   const o=document.createElement('div');o.id='pkReady';
   o.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px';
-  const bs='display:block;width:100%;box-sizing:border-box;margin:8px 0;padding:14px;border-radius:10px;border:1px solid #ccc;background:#fff;color:#222;font-size:17px;text-align:center;text-decoration:none;cursor:pointer';
+  const bs='display:block;width:100%;box-sizing:border-box;margin:8px 0;padding:14px;border-radius:10px;border:1px solid #ccc;background:#fff;color:#222;font-size:17px;text-align:center;text-decoration:none;cursor:pointer;';
   const can=!!(navigator.canShare&&navigator.canShare({files:[file]}));
   o.innerHTML='<div style="background:#fff;border-radius:14px;padding:18px;max-width:360px;width:100%;box-shadow:0 8px 30px rgba(0,0,0,.3)">'+
     '<div style="font-weight:600;font-size:18px;margin-bottom:4px">Doklad je připravený</div>'+
