@@ -413,7 +413,7 @@ const tot=catOn?`<span>Příjmy: <b>${money(t.inc)}</b></span><span>Výdaje: <b>
   <tbody>${openRow}${rows}</tbody>
   <tfoot>${foot}</tfoot></table>
   <div class="tot">${tot}</div>
-  <div class="sig"><div>Pokladník${s.keeper?': '+esc(s.keeper):''}</div><div>Kontroloval</div><div>Datum a razítko</div></div>
+  <div class="sig"><div>Pokladník – zaúčtoval${s.keeper?': '+esc(s.keeper):''}</div><div>Starosta – schválil</div><div>Datum a razítko</div></div>
   </div>`;
 }
 
@@ -516,7 +516,7 @@ const vis=shown(c.rows), t=sumsOf(vis), cols=catOn?6:7;
        layout:{hLineWidth:()=>0.5,vLineWidth:()=>0.5,hLineColor:()=>'#999',vLineColor:()=>'#999',paddingTop:()=>3,paddingBottom:()=>3,
          fillColor:(r,node)=>r>1&&r<node.table.body.length-1&&r%2===0?'#F6F8F7':null}},
          {text:totals,alignment:'right',fontSize:10,margin:[0,8,0,0]},
-      {columns:[sig('Pokladník'+(s.keeper?': '+s.keeper:'')),sig('Kontroloval'),sig('Datum a razítko')],columnGap:20,margin:[0,48,0,0],unbreakable:true}
+      {columns:[sig('Pokladník – zaúčtoval'+(s.keeper?': '+s.keeper:'')),sig('Starosta – schválil'),sig('Datum a razítko')],columnGap:20,margin:[0,48,0,0],unbreakable:true}
     ]};
 }
 async function makePdf(btn){
