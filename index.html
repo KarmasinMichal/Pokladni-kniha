@@ -536,13 +536,13 @@ async function makePdf(btn){
     await loadPdf();
     const name='pokladni-kniha-'+period+(catF==='all'?'':'-'+catName(catF).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-'))+'.pdf';
     const blob=await new Promise(ok=>pdfMake.createPdf(pdfDoc()).getBlob(ok));
-    const file=new File([blob],name,{type:'application/pdf'});
+    const file=new File([blob],name,{type:'application/pdf'}); if(window.pkPdfReady){window.pkPdfReady(file,name);return}
     if(navigator.canShare&&navigator.canShare({files:[file]})){
       try{await navigator.share({files:[file],title:'Pokladní kniha'});return}catch(e){if(e&&e.name==='AbortError')return}
     }
     const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
     toast('PDF staženo');
-  }catch(e){toast('PDF se nepodařilo vytvořit, zkontrolujte připojení')}
+  }catch(e){toast('PDF se nepodařilo vytvořit: '+(e&&e.message?e.message:String(e)))}
   finally{btn.disabled=false;btn.textContent=lbl}
 }
 $('pdfBtn').onclick=()=>makePdf($('pdfBtn'));
@@ -724,9 +724,9 @@ $('fDate').value=today();
 document.body.classList.add('locked'); fillSettings(); initCloud();
 })();
 </script>
-<script src="zalozky.js?v=18"></script>
-<script src="doklady.js?v=7"></script>
-<script src="dokumenty.js?v=5"></script>
+<script src="zalozky.js?v=19"></script>
+<script src="doklady.js?v=8"></script>
+<script src="dokumenty.js?v=6"></script>
 <script src="tiskove.js?v=2"></script>
 </body>
 </html>
