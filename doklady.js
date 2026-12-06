@@ -97,19 +97,22 @@ function showReady(file,name){
   const bs='display:block;width:100%;box-sizing:border-box;margin:8px 0;padding:14px;border-radius:10px;border:1px solid #ccc;background:#fff;color:#222;font-size:17px;text-align:center;text-decoration:none;cursor:pointer;';
   let can=false;try{can=!!(navigator.canShare&&navigator.canShare({files:[file]}))}catch(_){}
   o.innerHTML='<div style="background:#fff;border-radius:14px;padding:18px;max-width:360px;width:100%;box-shadow:0 8px 30px rgba(0,0,0,.3)">'+
-    '<div style="font-weight:600;font-size:18px;margin-bottom:4px">Doklad je připravený</div>'+
+    '<div style="font-weight:600;font-size:18px;margin-bottom:4px">Dokument je připravený</div>'+
     '<div style="color:#666;font-size:14px;margin-bottom:8px">'+window.PK.esc(name)+'</div>'+
-    '<a data-r="open" href="'+url+'" target="_blank" rel="noopener" style="'+bs+'background:#b71c1c;color:#fff;border-color:#b71c1c">Otevřít doklad</a>'+
+    '<a data-r="open" href="'+url+'" target="_blank" rel="noopener" style="'+bs+'background:#b71c1c;color:#fff;border-color:#b71c1c">Otevřít</a>'+
     '<a data-r="dl" href="'+url+'" download="'+window.PK.esc(name)+'" style="'+bs+'">Stáhnout PDF</a>'+
+    (isTouch()?'':'<button type="button" data-r="print" style="'+bs+'">Tisknout</button>')+
     (can?'<button type="button" data-r="share" style="'+bs+'">Sdílet / tisknout</button>':'')+
     '<button type="button" data-r="close" style="'+bs+'border:none;background:none;color:#666">Zavřít</button></div>';
   const close=()=>{o.remove();setTimeout(()=>URL.revokeObjectURL(url),120000)};
   o.addEventListener('click',async ev=>{const t=ev.target.closest('[data-r]');if(ev.target===o){close();return}if(!t)return;const r=t.dataset.r;
     if(r==='close'){close();return}
+    if(r==='print'){ev.preventDefault();const f=document.createElement('iframe');f.style.cssText='position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0';f.src=url;f.onload=()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(e){window.open(url,'_blank')}};document.body.appendChild(f);setTimeout(()=>f.remove(),600000);close();return}
     if(r==='share'){ev.preventDefault();try{await navigator.share({files:[file],title:'Pokladní doklad'})}catch(e){}close();return}
     setTimeout(close,800)});
   document.body.appendChild(o);
 }
+window.pkPdfReady=showReady;
 async function make(list,name,btn){
   if(!list.length){toast('Žádné zápisy k vytištění');return}
   let lbl;if(btn){btn.disabled=true;lbl=btn.textContent;btn.textContent='Připravuji…'}
@@ -117,11 +120,7 @@ async function make(list,name,btn){
     await loadPdf();
     const blob=await new Promise(ok=>pdfMake.createPdf(docDef(list)).getBlob(ok));
     const file=new File([blob],name,{type:'application/pdf'});
-    if(isTouch()){showReady(file,name);return}
-    const url=URL.createObjectURL(file);
-    const w=window.open(url,'_blank');
-    if(!w){const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove()}
-    setTimeout(()=>URL.revokeObjectURL(url),120000);
+    showReady(file,name);
   }catch(e){console.error(e);toast('Doklad se nepodařilo vytvořit: '+(e&&e.message?e.message:String(e)))}
   finally{if(btn){btn.disabled=false;btn.textContent=lbl}}
 }
