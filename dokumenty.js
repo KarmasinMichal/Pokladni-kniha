@@ -198,12 +198,12 @@ const NAVOD={
       'Zobrazit: Příjmy + výdaje, Jen příjmy, Jen výdaje.',
       'Kategorie: zobrazí jen zápisy jedné kategorie; zůstatek se pak nepočítá, zobrazí se součty.',
       'Karty ukazují počáteční stav, příjmy, výdaje a konečný stav za zvolené období.',
-      'V tabulce je nejnovější zápis nahoře, u každého datum, doklad, text, kategorie, přílohy a zůstatek po zápisu. Kliknutím na 📎 se otevře příloha.'
+      'V tabulce je nejnovější zápis nahoře, u každého datum, doklad, text, kategorie, přílohy a zůstatek po zápisu. Kliknutím na název přílohy se příloha otevře.'
     ]},
     {h:'5. Pokladní doklady'},
     {p:'Ke každému zápisu aplikace sama vytvoří pokladní doklad podle § 11 zákona o účetnictví.'},
     {ul:[
-      'Tlačítko 🧾 Pokladní doklad u zápisu otevře PDF ve formátu A5: příjmový nebo výdajový doklad s hlavičkou sboru, číslem, datem vystavení a platby, Přijato od / Vyplaceno komu, částkou číslem i slovy, účelem, kategorií, přílohami a pokladníkem.',
+      'Tlačítko Pokladní doklad u zápisu otevře PDF ve formátu A5: příjmový nebo výdajový doklad s hlavičkou sboru, číslem, datem vystavení a platby, Přijato od / Vyplaceno komu, částkou číslem i slovy, účelem, kategorií, přílohami a pokladníkem.',
       'Kolonky Přijal, Vydal a Schválil (starosta) jsou prázdné k podpisu.',
       'Tlačítko Pokladní doklady vedle Uložit PDF vytvoří jedno PDF se všemi právě zobrazenými zápisy, každý na vlastní stránce.',
       'Doklad se vždy sestaví z aktuálních údajů zápisu – po úpravě zápisu stačí doklad otevřít a vytisknout znovu.'
@@ -290,23 +290,25 @@ function pdfDef(d){
     {text:[d.sub,s.ico?'IČO '+s.ico:'',s.address||''].filter(Boolean).join(' · '),fontSize:9,color:'#444',margin:[0,3,0,0]},
     {canvas:[{type:'line',x1:0,y1:6,x2:515,y2:6,lineWidth:1.2}],margin:[0,0,0,10]}
   ];
+  let hd=null;
+  const add=n=>{if(hd){content.push({stack:[hd,n],unbreakable:true});hd=null}else content.push(n)};
   d.blocks.forEach(b=>{
-    if(b.h)content.push({text:b.h,fontSize:12.5,bold:true,margin:[0,12,0,5],headlineLevel:1});
-    else if(b.sub)content.push({text:b.sub,bold:true,margin:[0,6,0,4]});
-    else if(b.p)content.push({text:b.p,margin:[0,0,0,6]});
-    else if(b.ol)content.push({ol:b.ol,margin:[0,0,0,6]});
-    else if(b.ul)content.push({ul:b.ul,margin:[0,0,0,6]});
+    if(b.h){hd={text:b.h,fontSize:12.5,bold:true,margin:[0,12,0,5]};return}
+    else if(b.sub)add({text:b.sub,bold:true,margin:[0,6,0,4]});
+    else if(b.p)add({text:b.p,margin:[0,0,0,6]});
+    else if(b.ol)add({ol:b.ol,margin:[0,0,0,6]});
+    else if(b.ul)add({ul:b.ul,margin:[0,0,0,6]});
     else if(b.table){
       const n=b.table.head.length;
       const body=[b.table.head.map(x=>({text:x,bold:true,fillColor:'#E9EEEC',fontSize:9}))].concat(
         b.table.rows.map(r=>r.map(x=>({text:x,fontSize:9,margin:b.table.sign?[0,8,0,8]:[0,0,0,0]}))));
-      content.push({table:{headerRows:1,dontBreakRows:true,widths:n===2?[170,'*']:Array(n).fill('*'),body},
+      add({table:{headerRows:1,dontBreakRows:true,widths:n===2?[170,'*']:Array(n).fill('*'),body},
         layout:{hLineWidth:()=>0.5,vLineWidth:()=>0.5,hLineColor:()=>'#999',vLineColor:()=>'#999',paddingTop:()=>3,paddingBottom:()=>3},margin:[0,0,0,8]});
     }
   });
+  if(hd)content.push(hd);
   return {pageSize:'A4',pageMargins:[40,40,40,44],defaultStyle:{fontSize:10,lineHeight:1.2},
     info:{title:d.title},
-    pageBreakBefore:(node,following)=>node.headlineLevel===1&&following.length===0,
     footer:(cp,pc)=>({columns:[{text:d.title,fontSize:7,color:'#777'},{text:'Strana '+cp+' / '+pc,alignment:'right',fontSize:7,color:'#777'}],margin:[40,14,40,0]}),
     content};
 }
