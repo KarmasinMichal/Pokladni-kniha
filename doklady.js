@@ -1,0 +1,145 @@
+/* Pokladní doklady – ke každému zápisu automaticky příjmový / výdajový pokladní doklad (PDF, A5).
+   Vyplní se vše z pokladní knihy, kolonky „Přijal“ a „Vydal“ zůstávají prázdné k podpisu. */
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+
+/* ---------- částka slovy ---------- */
+const U=['','jedna','dva','tři','čtyři','pět','šest','sedm','osm','devět','deset','jedenáct','dvanáct','třináct','čtrnáct','patnáct','šestnáct','sedmnáct','osmnáct','devatenáct'];
+const T=['','','dvacet','třicet','čtyřicet','padesát','šedesát','sedmdesát','osmdesát','devadesát'];
+const H=['','sto','dvěstě','třista','čtyřista','pětset','šestset','sedmset','osmset','devětset'];
+function grp(n,g){ // g: 'f' = koruny (jedna, dvě), 'm' = tisíce/miliony (jeden, dva)
+  const h=Math.floor(n/100), r=n%100; let s=H[h];
+  const unit=x=>x===1?(g==='f'?'jedna':'jeden'):x===2?(g==='f'&&n===2?'dvě':'dva'):U[x];
+  if(r<20)s+=r?unit(r):''; else s+=T[Math.floor(r/10)]+(r%10?unit(r%10):'');
+  return s;
+}
+function slovy(v){
+  v=Math.round((+v||0)*100)/100;
+  let n=Math.floor(v); const hal=Math.round((v-n)*100);
+  let out='';
+  if(n===0)out='nula';
+  const mil=Math.floor(n/1e6)%1000, tis=Math.floor(n/1000)%1000, kor=n%1000;
+  if(mil)out+=(mil===1?'jeden':grp(mil,'m'))+(mil===1?'milion':mil>=2&&mil<=4?'miliony':'milionů');
+  if(tis)out+=(tis===1?'jeden':grp(tis,'m'))+(tis>=2&&tis<=4?'tisíce':'tisíc');
+  if(kor)out+=grp(kor,'f');
+  const kc=n===1?'koruna':(n>=2&&n<=4)?'koruny':'korun';
+  return out+' '+kc+(hal?' '+hal+' haléřů':'');
+}
+
+/* ---------- pdfMake ---------- */
+let lib=null;
+function loadScript(src){return new Promise((ok,ko)=>{const sc=document.createElement('script');sc.src=src;sc.onload=ok;sc.onerror=ko;document.head.appendChild(sc)})}
+function loadPdf(){
+  if(window.pdfMake&&window.pdfMake.vfs)return Promise.resolve();
+  if(lib)return lib;
+  lib=(window.pdfMake?Promise.resolve():loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.10/pdfmake.min.js'))
+    .then(()=>window.pdfMake.vfs?null:loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.10/vfs_fonts.js'))
+    .catch(e=>{lib=null;throw e});
+  return lib;
+}
+
+/* ---------- obsah dokladu ---------- */
+function receipt(e,s,first){
+  const PK=window.PK, isIn=e.type==='in';
+  const m=v=>PK.money(v).replace(/\u202F/g,'\u00A0');
+  const L=t=>({text:t,color:'#444',fontSize:9,margin:[0,2,0,2]});
+  const V=(t,o)=>Object.assign({text:t==null||t===''?'—':String(t),margin:[0,2,0,2]},o||{});
+  const rows=[
+    [L('Datum'),V(PK.czDate(e.date))],
+    [L(isIn?'Přijato (Kč)':'Vyplaceno (Kč)'),V(m(e.amount),{bold:true,fontSize:13})],
+    [L('Slovy'),V(slovy(e.amount),{italics:true})],
+    [L('Účel platby'),V(e.text)],
+    [L('Kategorie'),V(e.cat)]
+  ];
+  if(e.files&&e.files.length)rows.push([L('Přílohy'),V(e.files.map(f=>f.name).join(', '),{fontSize:9})]);
+  rows.push([L('Pokladník'),V(s.keeper)]);
+  const sig=t=>({stack:[
+    {text:t,fontSize:9,color:'#444'},
+    {canvas:[{type:'rect',x:0,y:4,w:240,h:46,lineWidth:0.6,lineColor:'#777'}]}
+  ]});
+  const firm=[s.ico?'IČO: '+s.ico:'',s.address||''].filter(Boolean).join('\n');
+  return [
+    {columns:[
+      {width:'*',stack:[{text:s.firm||'',bold:true,fontSize:11},{text:firm,fontSize:9,color:'#333',margin:[0,2,0,0]}]},
+      {width:'auto',alignment:'right',stack:[
+        {text:isIn?'PŘÍJMOVÝ POKLADNÍ DOKLAD':'VÝDAJOVÝ POKLADNÍ DOKLAD',bold:true,fontSize:13},
+        {text:['č. ',{text:e.doc||'',bold:true}],fontSize:12,margin:[0,3,0,0]}
+      ]}
+    ],pageBreak:first?undefined:'before'},
+    {canvas:[{type:'line',x1:0,y1:6,x2:535,y2:6,lineWidth:1.4}],margin:[0,0,0,8]},
+    {table:{widths:[95,'*'],body:rows},
+     layout:{hLineWidth:i=>i===0?0:0.5,vLineWidth:()=>0,hLineColor:()=>'#BBB',paddingLeft:()=>4,paddingRight:()=>4}},
+    {columns:[sig('Přijal'),sig('Vydal')],columnGap:55,margin:[0,16,0,0],unbreakable:true}
+  ];
+}
+function docDef(list){
+  const s=window.PK.settings||{};
+  return {pageSize:'A5',pageOrientation:'landscape',pageMargins:[30,26,30,26],defaultStyle:{fontSize:10},
+    info:{title:list.length===1?'Pokladní doklad '+(list[0].doc||''):'Pokladní doklady'},
+    content:list.flatMap((e,i)=>receipt(e,s,i===0))};
+}
+const isTouch=()=>window.matchMedia&&window.matchMedia('(pointer:coarse)').matches;
+const toast=t=>{const el=$('toast');if(!el)return;el.textContent=t;el.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('on'),1800)};
+async function make(list,name,btn){
+  if(!list.length){toast('Žádné zápisy k vytištění');return}
+  let lbl;if(btn){btn.disabled=true;lbl=btn.textContent;btn.textContent='Připravuji…'}
+  try{
+    await loadPdf();
+    const blob=await new Promise(ok=>pdfMake.createPdf(docDef(list)).getBlob(ok));
+    const file=new File([blob],name,{type:'application/pdf'});
+    if(isTouch()&&navigator.canShare&&navigator.canShare({files:[file]})){
+      try{await navigator.share({files:[file],title:'Pokladní doklad'});return}catch(e){if(e&&e.name==='AbortError')return}
+    }
+    const url=URL.createObjectURL(file);
+    const w=isTouch()?null:window.open(url,'_blank');
+    if(!w){const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove()}
+    setTimeout(()=>URL.revokeObjectURL(url),120000);
+  }catch(e){console.error(e);toast('Doklad se nepodařilo vytvořit, zkontrolujte připojení')}
+  finally{if(btn){btn.disabled=false;btn.textContent=lbl}}
+}
+const fname=d=>String(d||'doklad').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const byId=id=>(window.PK.entries||[]).find(x=>x.id===id);
+
+/* ---------- napojení na stránku ---------- */
+function init(){
+  if(!window.PK||!$('rows'))return;
+  const st=document.createElement('style');
+  st.textContent='.pk-rc button{color:var(--ink)!important}body.basic .pk-rc,body.basic #rcptAllBtn{display:none!important}';
+  document.head.appendChild(st);
+  // tlačítko u každého zápisu
+  const tb=$('rows');
+  const addChips=()=>{
+    tb.querySelectorAll('tr').forEach(tr=>{
+      const ed=tr.querySelector('[data-edit]'); if(!ed||tr.querySelector('.pk-rc'))return;
+      const td=tr.children[2]; if(!td)return;
+      const sp=document.createElement('span');sp.className='att pk-rc';
+      sp.innerHTML='<button type="button" data-rcpt="'+window.PK.esc(ed.dataset.edit)+'" title="Otevřít pokladní doklad">🧾 Pokladní doklad</button>';
+      td.appendChild(sp);
+    });
+  };
+  new MutationObserver(addChips).observe(tb,{childList:true});
+  addChips();
+  tb.addEventListener('click',ev=>{
+    const b=ev.target.closest('[data-rcpt]'); if(!b)return;
+    ev.stopPropagation();
+    const e=byId(b.dataset.rcpt); if(!e)return;
+    make([e],'pokladni-doklad-'+fname(e.doc)+'.pdf',null);
+  },true);
+  // hromadně: všechny právě zobrazené zápisy
+  const pdfBtn=$('pdfBtn');
+  if(pdfBtn&&!$('rcptAllBtn')){
+    const b=document.createElement('button');b.className='btn';b.id='rcptAllBtn';b.type='button';b.textContent='Pokladní doklady';
+    b.title='Všechny zobrazené zápisy jako pokladní doklady (PDF)';
+    pdfBtn.after(b);
+    b.onclick=()=>{
+      const ids=[...tb.querySelectorAll('[data-edit]')].map(x=>x.dataset.edit).reverse();
+      const list=ids.map(byId).filter(Boolean);
+      const per=$('period')?$('period').value:'vse';
+      make(list,'pokladni-doklady-'+fname(per)+'.pdf',b);
+    };
+  }
+}
+window.PKslovy=slovy;
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
