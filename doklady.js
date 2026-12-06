@@ -45,8 +45,10 @@ function receipt(e,s,first){
   const m=v=>PK.money(v).replace(/\u202F/g,'\u00A0');
   const L=t=>({text:t,color:'#444',fontSize:9,margin:[0,2,0,2]});
   const V=(t,o)=>Object.assign({text:t==null||t===''?'—':String(t),margin:[0,2,0,2]},o||{});
+  const party=String(e.party||'').trim();
   const rows=[
-    [L('Datum'),V(PK.czDate(e.date))],
+    [L('Datum vystavení a platby'),V(PK.czDate(e.date))],
+    [L(isIn?'Přijato od':'Vyplaceno komu'),party?V(party):{text:' ',margin:[0,9,0,9]}],
     [L(isIn?'Přijato (Kč)':'Vyplaceno (Kč)'),V(m(e.amount),{bold:true,fontSize:13})],
     [L('Slovy'),V(slovy(e.amount),{italics:true})],
     [L('Účel platby'),V(e.text)],
@@ -56,7 +58,8 @@ function receipt(e,s,first){
   rows.push([L('Pokladník'),V(s.keeper)]);
   const sig=t=>({stack:[
     {text:t,fontSize:9,color:'#444'},
-    {canvas:[{type:'rect',x:0,y:4,w:240,h:46,lineWidth:0.6,lineColor:'#777'}]}
+    {canvas:[{type:'rect',x:0,y:4,w:160,h:42,lineWidth:0.6,lineColor:'#777'}]},
+    {text:'podpis a datum',fontSize:7,color:'#777',margin:[0,2,0,0]}
   ]});
   const firm=[s.ico?'IČO: '+s.ico:'',s.address||''].filter(Boolean).join('\n');
   return [
@@ -68,14 +71,14 @@ function receipt(e,s,first){
       ]}
     ],pageBreak:first?undefined:'before'},
     {canvas:[{type:'line',x1:0,y1:6,x2:535,y2:6,lineWidth:1.4}],margin:[0,0,0,8]},
-    {table:{widths:[95,'*'],body:rows},
+    {table:{widths:[112,'*'],body:rows},
      layout:{hLineWidth:i=>i===0?0:0.5,vLineWidth:()=>0,hLineColor:()=>'#BBB',paddingLeft:()=>4,paddingRight:()=>4}},
-    {columns:[sig('Přijal'),sig('Vydal')],columnGap:55,margin:[0,16,0,0],unbreakable:true}
+    {columns:[sig('Přijal'),sig('Vydal'),sig('Zaúčtoval')],columnGap:27,margin:[0,12,0,0],unbreakable:true}
   ];
 }
 function docDef(list){
   const s=window.PK.settings||{};
-  return {pageSize:'A5',pageOrientation:'landscape',pageMargins:[30,26,30,26],defaultStyle:{fontSize:10},
+  return {pageSize:'A5',pageOrientation:'landscape',pageMargins:[30,22,30,18],defaultStyle:{fontSize:10},
     info:{title:list.length===1?'Pokladní doklad '+(list[0].doc||''):'Pokladní doklady'},
     content:list.flatMap((e,i)=>receipt(e,s,i===0))};
 }
