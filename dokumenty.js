@@ -104,7 +104,7 @@ const SMERNICE={
     {h:'Čl. 7 Hlavní a hospodářská činnost, daně'},
     {p:'Sbor je veřejně prospěšný poplatník (§ 17a zákona o daních z příjmů) a příjmy i výdaje třídí podle kategorií tak, aby šly oddělit zdaňované příjmy od ostatních (§ 18a odst. 4).'},
     {table:{head:['Kategorie','Činnost','Daňové zařazení'],rows:[
-      ['Tržba, Pivo, Nákupy občerstvení','hospodářská (občerstvení, prodej nápojů)','zdaňuje se; výdaje jsou daňové'],
+      ['Tržba klubovna, Tržba akce, Pivo, Nákupy občerstvení','hospodářská (občerstvení, prodej nápojů)','zdaňuje se; výdaje jsou daňové'],
       ['Vybavení klubovna, Vybavení hasiči, Poplatky','hlavní','mimo předmět daně, jsou-li výdaje vyšší než příjmy (§ 18a odst. 1 písm. a)'],
       ['Dotace','hlavní','není předmětem daně (§ 18a odst. 1 písm. b); výdaje z dotace jsou nedaňové'],
       ['Členské příspěvky','hlavní','osvobozené (§ 19 odst. 1 písm. a)'],
@@ -218,7 +218,7 @@ const NAVOD={
     ]},
     {h:'7. Kategorie a daně'},
     {table:{head:['Kategorie','Kam se počítá'],rows:[
-      ['Tržba, Pivo, Nákupy občerstvení','hospodářská činnost – zdaňuje se'],
+      ['Tržba klubovna, Tržba akce, Pivo, Nákupy občerstvení','hospodářská činnost – zdaňuje se'],
       ['Vybavení klubovna, Vybavení hasiči, Poplatky','hlavní činnost'],
       ['Dotace','není předmětem daně (ř. 101 přiznání)'],
       ['Členské příspěvky, Dary','osvobozené (ř. 110 přiznání)'],
