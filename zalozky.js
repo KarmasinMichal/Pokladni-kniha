@@ -484,7 +484,7 @@ const ROWO=[['01','Dlouhodobý nehmotný a hmotný majetek'],['02','Materiál'],
 function rowOf(e){const c=e.cat||'',g=groupOf(c);
   if(g==='pr')return e.type==='in'?'08':'09';
   if(e.type==='in'){if(c==='Tržba'||c==='Pivo'||c==='Nákupy občerstvení')return '01'; if(c==='Dary')return '04'; return '07'}
-  if((c==='Vybavení klubovna'||c==='Vybavení hasiči')||e.asset===true)return e.amount>40000?'01':'02';
+  if((c==='Vybavení klubovna'||c==='Vybavení hasiči')||e.asset===true)return e.amount>DHM_LIMIT?'01':'02';
   if(c==='Pivo'||c==='Nákupy občerstvení')return '03'; if(c==='Tržba')return '03'; return '08';
 }
 function pvData(y){
@@ -515,7 +515,7 @@ async function docMZ(y){const o=await orgInfo(); const d0=y+'-01-01', d1=y+'-12-
   const bank=(PK.settings.bank||{})[y]||{};
   const cash0=balanceBefore(d0), cash1=balanceAt(end);
   const as0=assetsAt(String(+y-1)+'-12-31'), as1=assetsAt(end);
-  const dhm=a=>a.filter(e=>e.amount>40000).reduce((s,e)=>s+e.amount,0), ost=a=>a.filter(e=>e.amount<=40000).reduce((s,e)=>s+e.amount,0);
+  const dhm=a=>a.filter(e=>e.amount>DHM_LIMIT).reduce((s,e)=>s+e.amount,0), ost=a=>a.filter(e=>e.amount<=DHM_LIMIT).reduce((s,e)=>s+e.amount,0);
   const D=PK.settings.debts||[]; const loan=x=>/půjč|pujc|úvěr|uver|zápůjč/i.test((x.title||'')+(x.note||''));
   const dsum=(kind,isLoan,dt)=>D.filter(x=>x.kind===kind&&loan(x)===isLoan).reduce((s,x)=>s+debtOpenAt(x,dt),0);
   const dPrev=String(+y-1)+'-12-31';
@@ -533,7 +533,7 @@ async function docMZ(y){const o=await orgInfo(); const d0=y+'-01-01', d1=y+'-12-
     {text:'Sestaveno dne: '+czDate(PK.today()),fontSize:8.5,margin:[0,6,0,0]},sign(['Podpisový záznam statutárního orgánu','Sestavil (hospodář)'])]};}
 async function docKM(y){const o=await orgInfo(); const end=(y+'-12-31')<PK.today()?y+'-12-31':PK.today(); const A=assetsAt(end).sort((a,b)=>a.date<b.date?-1:1);
   const body=[[H('Inv. č.'),H('Datum pořízení'),H('Popis'),H('Doklad'),H('Cena'),H('Druh'),H('Skutečnost')]];
-  A.forEach((e,i)=>body.push(['M-'+String(i+1).padStart(3,'0'),czDate(e.date),(e.text||'').slice(0,70),e.doc||'',R(kc(e.amount)),e.amount>40000?'DHM':'drobný',' ']));
+  A.forEach((e,i)=>body.push(['M-'+String(i+1).padStart(3,'0'),czDate(e.date),(e.text||'').slice(0,70),e.doc||'',R(kc(e.amount)),e.amount>DHM_LIMIT?'DHM':'drobný',' ']));
   if(!A.length)body.push([{text:'Žádný majetek v evidenci',colSpan:7,alignment:'center'},'','','','','','']);
   body.push([{text:'Celkem',colSpan:4,bold:true},'','','',R(kc(A.reduce((s,e)=>s+e.amount,0))),'','']);
   return {pageSize:'A4',pageOrientation:'landscape',pageMargins:[30,30,30,34],defaultStyle:{fontSize:8.5},content:[...hdr(o,'Inventurní soupis majetku','pomocná kniha o ostatních složkách majetku (§ 13b zákona o účetnictví) · stav k '+czDate(end)),
