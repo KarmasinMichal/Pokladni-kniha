@@ -256,7 +256,86 @@ const NAVOD={
     ]}
   ]
 };
-const DOCS=[SMERNICE,NAVOD];
+
+/* ---------- vývěsky na klubovnu ---------- */
+const VYVESKY={"id":"vyvesky","title":"Povinné vývěsky na klubovnu","desc":"Co musí být vyvěšeno v klubovně (provozovně), kde se prodávají nápoje: označení provozovny, zákaz prodeje alkoholu mladistvým, zákaz kouření, ceník, reklamace a alergeny. PDF obsahuje vyplněné vývěsky k vytištění.","file":"vyvesky-klubovna-SDH-Vlkov.pdf","sub":"Klubovna – provozovna hostinské činnosti","posters":true,"blocks":[{"h":"1. Co a kam vyvěsit"},{"table":{"head":["Vývěska","Kam ji umístit","Předpis"],"rows":[["Označení provozovny (název, IČO, odpovědná osoba, provozní doba)","Trvale a zvenčí viditelně, u vstupu do klubovny","§ 17 odst. 7 a 8 zákona č. 455/1991 Sb. (živnostenský zákon)"],["ZÁKAZ PRODEJE ALKOHOLICKÝCH NÁPOJŮ OSOBÁM MLADŠÍM 18 LET","Zjevně viditelně u výčepu (místa prodeje); černá tiskací písmena na bílém, výška písmen nejméně 2 cm","§ 13 odst. 1 zákona č. 65/2017 Sb."],["Grafická značka „Kouření zakázáno“","U každého vstupu do vnitřních prostor klubovny","§ 8 a § 9 odst. 2 zákona č. 65/2017 Sb."],["Ceník nápojů a občerstvení (cena za uvedené množství)","U výčepu nebo jako nápojový lístek na stolech","§ 13 zákona č. 526/1990 Sb., o cenách"],["Reklamace a mimosoudní řešení sporů (ČOI)","Na viditelném místě v klubovně","§ 13 a § 14 zákona č. 634/1992 Sb., o ochraně spotřebitele"],["Informace o alergenech","U výčepu nebo v ceníku; obsluha je sdělí i na požádání","čl. 44 nařízení (EU) č. 1169/2011"]]}},{"h":"2. Vyplněné údaje"},{"ul":["Název a IČO: podle spolkového rejstříku a nastavení aplikace.","Osoba odpovědná za činnost provozovny: Zdeněk Musil (odpovědný zástupce pro hostinskou činnost podle živnostenského rejstříku). Pokud je pro klubovnu ohlášena jiná osoba, vývěsku opravte.","Provozní doba: v PDF jsou prázdné řádky – doplňte skutečnou otevírací dobu klubovny. Zákon ji vyžaduje.","Ceník: v PDF je tabulka s položkami, ceny doplňte podle aktuálního ceníku."]},{"h":"3. Další upozornění"},{"ul":["Zákaz kouření platí ve vnitřních prostorech každé provozovny stravovacích služeb, tedy i v klubovně, kde se prodávají nápoje. Při porušení musí obsluha kuřáka vyzvat, aby přestal nebo prostor opustil.","Pokud by se v klubovně prodávaly cigarety, e-cigarety nebo tabákové výrobky, je nutný ještě další nápis se zákazem prodeje těchto výrobků osobám mladším 18 let (§ 5 odst. 2 zákona č. 65/2017 Sb.).","Na akcích mimo klubovnu (stánek, pouť) musí být stánek označen také sídlem sboru.","Za chybějící nebo nesprávné označení provozovny hrozí pokuta, proto vývěsky po vytištění zkontrolujte a při změně odpovědné osoby nebo provozní doby je vyměňte."]}]};
+function posterDef(d){
+  const s=(window.PK&&PK.settings)||{};
+  const firm=s.firm||'SH ČMS - Sbor dobrovolných hasičů Vlkov', ico=s.ico||'', adr=s.address||'';
+  const OSOBA='Zdeněk Musil';
+  const W=515, pb={text:'',pageBreak:'before'};
+  const foot={text:firm+(ico?' · IČO '+ico:''),fontSize:9,color:'#555',alignment:'center',margin:[0,30,0,0]};
+  const days=['Pondělí','Úterý','Středa','Čtvrtek','Pátek','Sobota','Neděle'];
+  const c=[];
+  /* 1 – označení provozovny */
+  c.push({text:'PROVOZOVNA',fontSize:30,bold:true,alignment:'center',margin:[0,10,0,6]});
+  c.push({text:'hostinská činnost – klubovna',fontSize:14,alignment:'center',color:'#444',margin:[0,0,0,24]});
+  c.push({text:firm,fontSize:24,bold:true,alignment:'center'});
+  c.push({text:'IČO: '+ico,fontSize:20,alignment:'center',margin:[0,8,0,0]});
+  if(adr)c.push({text:'Sídlo: '+adr,fontSize:14,alignment:'center',margin:[0,6,0,0]});
+  c.push({canvas:[{type:'line',x1:60,y1:10,x2:W-60,y2:10,lineWidth:1}],margin:[0,14,0,14]});
+  c.push({text:'Osoba odpovědná za činnost provozovny:',fontSize:14,alignment:'center'});
+  c.push({text:OSOBA,fontSize:24,bold:true,alignment:'center',margin:[0,4,0,22]});
+  c.push({text:'PROVOZNÍ DOBA',fontSize:18,bold:true,alignment:'center',margin:[0,0,0,8]});
+  c.push({table:{widths:[140,'*'],body:days.map(x=>[{text:x,fontSize:15,margin:[6,8,0,8]},{text:'',margin:[0,8,0,8]}])},layout:{hLineColor:'#999',vLineColor:'#999'},margin:[50,0,50,0]});
+  c.push(foot);
+  /* 2 – zákaz prodeje alkoholu (černá tiskací písmena, min. 2 cm) */
+  c.push({text:'ZÁKAZ PRODEJE ALKOHOLICKÝCH NÁPOJŮ OSOBÁM MLADŠÍM 18 LET',fontSize:82,bold:true,alignment:'center',color:'#000',lineHeight:1.05,pageBreak:'before',pageOrientation:'landscape',margin:[0,40,0,0]});
+  /* 3 – kouření zakázáno */
+  const cx=W/2, cy=190, R=170;
+  c.push({text:'',pageBreak:'before',pageOrientation:'portrait'});
+  c.push({canvas:[
+    {type:'ellipse',x:cx,y:cy,r1:R,r2:R,color:'#ffffff',lineColor:'#D0021B',lineWidth:34},
+    {type:'rect',x:cx-120,y:cy+8,w:190,h:34,color:'#111111'},
+    {type:'rect',x:cx+72,y:cy+8,w:48,h:34,color:'#111111'},
+    {type:'polyline',lineWidth:6,lineColor:'#111111',points:[{x:cx+95,y:cy},{x:cx+80,y:cy-30},{x:cx+105,y:cy-60},{x:cx+90,y:cy-95}]},
+    {type:'line',x1:cx-R*0.72,y1:cy-R*0.72,x2:cx+R*0.72,y2:cy+R*0.72,lineWidth:34,lineColor:'#D0021B'}
+  ],margin:[0,20,0,0]});
+  c.push({text:'KOUŘENÍ ZAKÁZÁNO',fontSize:44,bold:true,alignment:'center',margin:[0,30,0,10]});
+  c.push({text:'Ve vnitřních prostorech provozovny stravovacích služeb platí zákaz kouření a používání elektronických cigaret podle zákona č. 65/2017 Sb.',fontSize:12,alignment:'center',color:'#333',margin:[30,0,30,0]});
+  c.push(foot);
+  /* 4 – ceník */
+  const items=['Pivo čepované','Pivo čepované','Nealkoholické nápoje','Minerální voda','Káva','Čaj','Víno','Lihoviny','Občerstvení','',''];
+  c.push(pb);
+  c.push({text:'CENÍK',fontSize:34,bold:true,alignment:'center',margin:[0,0,0,4]});
+  c.push({text:firm,fontSize:12,alignment:'center',color:'#444',margin:[0,0,0,16]});
+  c.push({table:{headerRows:1,widths:['*',90,90],body:[[{text:'Položka',bold:true,fillColor:'#E9EEEC'},{text:'Množství',bold:true,fillColor:'#E9EEEC'},{text:'Cena',bold:true,fillColor:'#E9EEEC'}]].concat(items.map(x=>[{text:x,fontSize:13,margin:[2,9,0,9]},{text:'',margin:[0,9,0,9]},{text:'Kč',alignment:'right',color:'#777',margin:[0,9,4,9]}]))},layout:{hLineColor:'#999',vLineColor:'#999'}});
+  c.push({text:'Ceny jsou konečné. Alkoholické nápoje neprodáváme osobám mladším 18 let a osobám zjevně pod vlivem alkoholu.',fontSize:10,color:'#444',margin:[0,12,0,0]});
+  c.push({text:'Platí od: ..................................',fontSize:11,margin:[0,14,0,0]});
+  /* 5 – reklamace + ADR */
+  c.push(pb);
+  c.push({text:'REKLAMACE',fontSize:30,bold:true,alignment:'center',margin:[0,0,0,16]});
+  c.push({ol:[
+    'Vady nápojů a občerstvení reklamujte ihned u obsluhy, nejlépe před konzumací.',
+    'Reklamaci můžete uplatnit také u osoby odpovědné za činnost provozovny: '+OSOBA+'.',
+    'O uplatnění reklamace vám vydáme písemné potvrzení s datem, obsahem reklamace a požadovaným způsobem vyřízení.',
+    'Reklamace bude vyřízena bez zbytečného odkladu, nejpozději do 30 dnů ode dne uplatnění. Oprávněnou reklamaci vyřešíme výměnou nebo vrácením peněz.',
+    'Prodávající: '+firm+', IČO '+ico+(adr?', '+adr:'')+'.'
+  ],fontSize:13,lineHeight:1.25,margin:[10,0,10,0]});
+  c.push({text:'MIMOSOUDNÍ ŘEŠENÍ SPOTŘEBITELSKÝCH SPORŮ',fontSize:16,bold:true,alignment:'center',margin:[0,30,0,10]});
+  c.push({text:'Pokud se nám spor nepodaří vyřešit dohodou, můžete podat návrh na mimosoudní řešení sporu u České obchodní inspekce:',fontSize:13,margin:[10,0,10,8]});
+  c.push({text:'Česká obchodní inspekce – oddělení ADR\nwww.coi.cz · adr.coi.cz',fontSize:14,bold:true,alignment:'center'});
+  c.push({text:'(§ 13 a § 14 zákona č. 634/1992 Sb., o ochraně spotřebitele)',fontSize:9,color:'#555',alignment:'center',margin:[0,10,0,0]});
+  /* 6 – alergeny */
+  const al=['Obiloviny obsahující lepek (pšenice, žito, ječmen, oves…) – obsahuje je i PIVO','Korýši','Vejce','Ryby','Arašídy (podzemnice olejná)','Sójové boby (sója)','Mléko','Skořápkové plody (ořechy)','Celer','Hořčice','Sezamová semena','Oxid siřičitý a siřičitany (nad 10 mg/kg nebo l) – obsahuje je např. VÍNO','Vlčí bob (lupina)','Měkkýši'];
+  c.push(pb);
+  c.push({text:'ALERGENY',fontSize:30,bold:true,alignment:'center',margin:[0,0,0,8]});
+  c.push({text:'Informace o alergenech obsažených v nabízených nápojích a občerstvení vám na požádání sdělí obsluha.',fontSize:14,alignment:'center',margin:[20,0,20,16]});
+  c.push({ol:al,fontSize:13,lineHeight:1.3,margin:[40,0,20,0]});
+  c.push({text:'(čl. 44 nařízení Evropského parlamentu a Rady (EU) č. 1169/2011)',fontSize:9,color:'#555',alignment:'center',margin:[0,16,0,0]});
+  c.push(foot);
+  return {pageSize:'A4',pageMargins:[40,40,40,40],defaultStyle:{fontSize:12},info:{title:d.title},content:c};
+}
+function posterHtml(d){
+  const s=(window.PK&&PK.settings)||{};
+  const b='border:2px solid #222;border-radius:6px;padding:14px;margin:10px 0;text-align:center;background:#fff;color:#000';
+  return '<h3>Náhled vývěsek</h3>'+
+    '<div style="'+b+'"><div style="font-size:22px;font-weight:700">PROVOZOVNA</div><div style="font-size:18px;font-weight:700;margin-top:6px">'+esc(s.firm||'')+'</div><div>IČO: '+esc(s.ico||'')+'</div><div style="margin-top:6px">Osoba odpovědná za činnost provozovny: <b>Zdeněk Musil</b></div><div style="margin-top:6px">Provozní doba: <i>doplňte ručně</i></div></div>'+
+    '<div style="'+b+';font-size:26px;font-weight:800;line-height:1.15">ZÁKAZ PRODEJE ALKOHOLICKÝCH NÁPOJŮ OSOBÁM MLADŠÍM 18 LET</div>'+
+    '<div style="'+b+'"><svg viewBox="0 0 200 200" width="120" height="120"><circle cx="100" cy="100" r="85" fill="#fff" stroke="#D0021B" stroke-width="18"/><rect x="40" y="104" width="100" height="18" fill="#111"/><rect x="142" y="104" width="22" height="18" fill="#111"/><path d="M152 98 L145 82 L158 66 L150 48" stroke="#111" stroke-width="4" fill="none"/><line x1="40" y1="40" x2="160" y2="160" stroke="#D0021B" stroke-width="18"/></svg><div style="font-size:22px;font-weight:700">KOUŘENÍ ZAKÁZÁNO</div></div>'+
+    '<p class="note">Další strany PDF: ceník (ceny doplňte), reklamace a mimosoudní řešení sporů (ČOI), alergeny. Vývěsky vytiskněte přes „Stáhnout PDF“.</p>';
+}
+const DOCS=[SMERNICE,NAVOD,VYVESKY];
 
 /* ---------- HTML ---------- */
 function html(d){
@@ -270,7 +349,7 @@ function html(d){
     else if(b.ul)o+='<ul>'+b.ul.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';
     else if(b.table)o+='<div class="dk-tw"><table class="dk-t'+(b.table.sign?' dk-sign':'')+'"><thead><tr>'+b.table.head.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+b.table.rows.map(r=>'<tr>'+r.map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
   });
-  return o+'</div>';
+  return o+(d.posters?posterHtml(d):'')+'</div>';
 }
 
 /* ---------- PDF ---------- */
@@ -285,6 +364,7 @@ function loadPdf(){
   return lib;
 }
 function pdfDef(d){
+  if(d.posters)return posterDef(d);
   const s=(window.PK&&PK.settings)||{};
   const content=[
     {text:d.title,fontSize:18,bold:true},
@@ -351,7 +431,7 @@ function init(){
   b.type='button';b.setAttribute('role','tab');b.dataset.t='docs';b.setAttribute('aria-selected','false');b.textContent='Dokumenty';
   nav.appendChild(b);
   const sec=document.createElement('section');sec.id='tabDocs';sec.className='panel xt';sec.hidden=true;
-  sec.innerHTML='<h2>Dokumenty sboru</h2><p class="note" style="margin-top:0">Vnitřní směrnice o vedení účetnictví a návod k této aplikaci. Můžete si je přečíst tady nebo stáhnout jako PDF.</p><div class="dk-list">'+
+  sec.innerHTML='<h2>Dokumenty sboru</h2><p class="note" style="margin-top:0">Vnitřní směrnice o vedení účetnictví, návod k této aplikaci a povinné vývěsky na klubovnu. Můžete si je přečíst tady nebo stáhnout jako PDF.</p><div class="dk-list">'+
     DOCS.map(d=>'<div class="dk-item panel" style="margin:0"><h3>'+esc(d.title)+'</h3><p>'+esc(d.desc)+'</p><div class="actions" style="margin:0"><button class="btn" type="button" data-dkshow="'+d.id+'">Zobrazit</button><button class="btn primary" type="button" data-dkpdf="'+d.id+'">Stáhnout PDF</button></div><div class="dk-view" id="dkv-'+d.id+'" hidden></div></div>').join('')+'</div>';
   extra.appendChild(sec);
   sec.addEventListener('click',ev=>{
