@@ -4,9 +4,9 @@ const PK=window.PK; if(!PK)return;
 const $=id=>document.getElementById(id);
 const esc=PK.esc, czDate=PK.czDate;
 const money=v=>PK.money(v);
-const CATS=['Tržba','Nákupy občerstvení','Pivo','Vybavení klubovna','Poplatky','Vybavení hasiči','Zálohy','Dary','Členské příspěvky','Dotace'];
+const CATS=['Tržba','Tržba klubovna','Tržba akce','Nákupy občerstvení','Pivo','Vybavení klubovna','Poplatky','Vybavení hasiči','Zálohy','Dary','Členské příspěvky','Dotace'];
 const GROUPS={zd:'Vedlejší (hospodářská) činnost – zdaňuje se',hl:'Hlavní činnost – mimo předmět daně (§ 18a)',os:'Osvobozené / nesouvisející (dary)',pr:'Průběžné položky – nezapočítávají se',np:'Není předmětem daně – dotace z veřejných rozpočtů (§ 18a)'};
-const DEF={'Tržba':'zd','Pivo':'zd','Nákupy občerstvení':'zd','Vybavení klubovna':'hl','Vybavení hasiči':'hl','Poplatky':'hl','Zálohy':'pr','Dary':'os','Členské příspěvky':'os','Dotace':'np','':'hl'};
+const DEF={'Tržba':'zd','Tržba klubovna':'zd','Tržba akce':'zd','Pivo':'zd','Nákupy občerstvení':'zd','Vybavení klubovna':'hl','Vybavení hasiči':'hl','Poplatky':'hl','Zálohy':'pr','Dary':'os','Členské příspěvky':'os','Dotace':'np','':'hl'};
 const ASSET_CATS=['Vybavení klubovna','Vybavení hasiči'];
 const DHM_LIMIT=80000;
 let tab='book', taxYear=null, assetYear=null, showOther=false;
@@ -318,6 +318,7 @@ const CHECKS=[
  ['revizor','Revizor sboru je zvolen valnou hromadou, není členem výboru (starosta, náměstek, velitel, hospodář ani jiný člen výboru revizorem být nemůže) a nevede účetnictví sboru.'],
  ['majetek','K 31. 12. proběhne inventarizace majetku a pokladní hotovosti.'],
  ['archiv','Doklady a účetní knihy se archivují nejméně 5 let, přehled o příjmech a výdajích a přehled o majetku a závazcích 10 let po skončení roku (§ 31 zákona o účetnictví).'],
+ ['eet','Tržby z jednorázových akcí (ples, zábava, pouť, dětský den) jsou v kategorii Tržba akce, pravidelné tržby z klubovny v Tržba klubovna. Přesáhnou-li tržby klubovny hranici drobné vedlejší činnosti, eviduje sbor od 1. 1. 2027 tržby v EET 2.0 (zákon č. 180/2026 Sb., § 12 odst. 1 písm. a).'],
  ['sbirka','Přehled o majetku a závazcích je nejpozději do 12 měsíců po skončení roku uložen do sbírky listin spolkového rejstříku (§ 21a zákona o účetnictví).'],
  ['provozovna','Klubovna (a stánek na akcích) je oznámena jako provozovna a označena názvem, IČO, odpovědnou osobou a prodejní dobou.'],
  ['hygiena','Obsluha občerstvení má zdravotní průkazy u sebe; stravovací služba je oznámena KHS/SZPI a dodržujeme hygienu (HACCP).'],
@@ -359,7 +360,7 @@ function renderCheck(){
   // souhrny
   const zal=E.filter(e=>e.cat==='Zálohy'); const zOut=zal.filter(e=>e.type==='out').reduce((s,e)=>s+e.amount,0), zIn=zal.filter(e=>e.type==='in').reduce((s,e)=>s+e.amount,0);
   const taxable=E.filter(e=>e.type==='in'&&groupOf(e.cat||'')==='zd').reduce((s,e)=>s+e.amount,0);
-  const incAll=E.filter(e=>e.type==='in'&&groupOf(e.cat||'')!=='pr').reduce((s,e)=>s+e.amount,0);
+  const incAll=E.filter(e=>e.type==='in'&&groupOf(e.cat||'')!=='pr').reduce((s,e)=>s+e.amount,0); const eetBase=E.filter(e=>e.type==='in'&&groupOf(e.cat||'')==='zd'&&e.cat!=='Tržba akce').reduce((s,e)=>s+e.amount,0), eetAkce=E.filter(e=>e.type==='in'&&e.cat==='Tržba akce').reduce((s,e)=>s+e.amount,0);
   const nErr=issues.filter(i=>i.lvl==='err').reduce((s,i)=>s+i.list.length,0), nWarn=issues.filter(i=>i.lvl!=='err').reduce((s,i)=>s+i.list.length,0);
   const checks=PK.settings.checks||{};
   const rowsOf=list=>list.map(e=>`<tr><td class="nw">${czDate(e.date)}</td><td class="nw">${esc(e.doc||'—')}</td><td>${esc(short(e.text))}${e.cat?`<span class="catlbl">${esc(e.cat)}</span>`:''}</td><td class="n ${e.type==='in'?'in':'out'}" style="color:var(--${e.type==='in'?'inc':'exp'})">${e.type==='in'?'+':'−'}${money(e.amount)}</td>${isOwner()?`<td class="nw"><button data-fix="${e.id}">Upravit</button></td>`:''}</tr>`).join('');
@@ -372,6 +373,7 @@ function renderCheck(){
     <div><div class="l">Upozornění</div><div class="v">${nWarn}</div></div>
     <div><div class="l">Zdaňované příjmy / limit DPH 2 000 000 Kč</div><div class="v">${money(taxable)} ${taxable<2000000?'✓':'⚠'}</div></div>
     <div><div class="l">Příjmy celkem / limit jednoduchého účetnictví 3 000 000 Kč</div><div class="v">${money(incAll)} ${incAll<=3000000?'✓':'⚠'}</div></div>
+    <div><div class="l">EET 2.0: tržby klubovny (bez akcí ${money(eetAkce)}) / předpokládaná hranice drobné činnosti 300 000 Kč</div><div class="v">${money(eetBase)} ${eetBase<=300000?'✓':'⚠'}</div></div>
     <div><div class="l">Zálohy vydané / vrácené</div><div class="v">${money(zOut)} / ${money(zIn)}</div></div>
   </div>
   ${!issues.length?'<div class="okbox"><b>Bez nálezů.</b> Zápisy v tomto roce nemají žádný z kontrolovaných problémů.</div>':''}
@@ -483,7 +485,7 @@ const ROWI=[['01','Prodej zboží'],['02','Prodej výrobků a služeb'],['03','P
 const ROWO=[['01','Dlouhodobý nehmotný a hmotný majetek'],['02','Materiál'],['03','Zboží'],['04','Služby'],['05','Mzdy'],['06','Pojistné za zaměstnance a zaměstnavatele'],['07','Ostatní osobní výdaje'],['08','Ostatní'],['09','Průběžné položky'],['10','Kursové rozdíly']];
 function rowOf(e){const c=e.cat||'',g=groupOf(c);
   if(g==='pr')return e.type==='in'?'08':'09';
-  if(e.type==='in'){if(c==='Tržba'||c==='Pivo'||c==='Nákupy občerstvení')return '01'; if(c==='Dary')return '04'; if(c==='Členské příspěvky')return '05'; if(c==='Dotace')return '06'; return '07'}
+  if(e.type==='in'){if(c==='Tržba'||c==='Tržba klubovna'||c==='Tržba akce'||c==='Pivo'||c==='Nákupy občerstvení')return '01'; if(c==='Dary')return '04'; if(c==='Členské příspěvky')return '05'; if(c==='Dotace')return '06'; return '07'}
   if((c==='Vybavení klubovna'||c==='Vybavení hasiči')||e.asset===true)return e.amount>DHM_LIMIT?'01':'02';
   if(c==='Pivo'||c==='Nákupy občerstvení')return '03'; if(c==='Tržba')return '03'; return '08';
 }
