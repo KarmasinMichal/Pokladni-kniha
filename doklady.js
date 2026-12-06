@@ -73,7 +73,8 @@ function receipt(e,s,first){
     {canvas:[{type:'line',x1:0,y1:6,x2:535,y2:6,lineWidth:1.4}],margin:[0,0,0,8]},
     {table:{widths:[112,'*'],body:rows},
      layout:{hLineWidth:i=>i===0?0:0.5,vLineWidth:()=>0,hLineColor:()=>'#BBB',paddingLeft:()=>4,paddingRight:()=>4}},
-    {columns:[sig('Přijal'),sig('Vydal'),sig('Zaúčtoval')],columnGap:27,margin:[0,12,0,0],unbreakable:true}
+    {columns:[sig('Přijal'),sig('Vydal'),sig('Schválil (starosta)')],columnGap:27,margin:[0,12,0,0],unbreakable:true},
+    {text:'Zaúčtováno v pokladní knize. Podpis osoby odpovědné za zaúčtování je společný pro doklady daného období a je na podepsané pokladní knize (§ 11 odst. 1 písm. f) zákona č. 563/1991 Sb.).',fontSize:7,color:'#555',margin:[0,8,0,0]}
   ];
 }
 function docDef(list){
