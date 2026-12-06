@@ -344,7 +344,7 @@ function renderCheck(){
   // 5 bez kategorie
   add('warn','Zápis bez kategorie','Peněžní deník má příjmy a výdaje členit podle druhu (vyhláška č. 325/2015 Sb.). Kategorie se navíc používá pro výpočet daně a majetku.',E.filter(e=>!e.cat));
   // 6 tržba mimo kategorii Tržba
-  add('warn','Tržba vedená v jiné kategorii','Text zápisu mluví o tržbě, ale kategorie není Tržba. Tržby z hostinské činnosti a prodeje patří do vedlejší činnosti, kategorie musí sedět.',E.filter(e=>/tržb|trzb/i.test(short(e.text))&&e.type==='in'&&e.cat!=='Tržba'&&e.cat!=='Pivo'));
+  add('warn','Tržba vedená v jiné kategorii','Text zápisu mluví o tržbě, ale kategorie nepatří mezi zdaňované tržby (Tržba klubovna, Tržba akce, Pivo, Nákupy občerstvení). Tržby z hostinské činnosti a prodeje patří do vedlejší činnosti, kategorie musí sedět.',E.filter(e=>/tržb|trzb/i.test(short(e.text))&&e.type==='in'&&groupOf(e.cat||'')!=='zd'));
   // 7 půjčky / vyrovnání
   add('warn','Půjčka, vyrovnání nebo převod peněz','Splátky půjček a přesuny peněz nejsou příjmem ani výdajem spolku. Patří do knihy pohledávek a závazků, případně mezi průběžné položky (kategorie Zálohy), a musí k nim být doklad.',E.filter(e=>/půjč|pujc|vyrovn|stará pokladn|staré pokladn|kasírk|kasirk/i.test(e.text)&&e.cat!=='Zálohy'&&!(e.cat==='Tržba'&&/tržb|trzb/i.test(e.text))));
   // 8 stručný popis
@@ -373,7 +373,7 @@ function renderCheck(){
     <div><div class="l">Upozornění</div><div class="v">${nWarn}</div></div>
     <div><div class="l">Zdaňované příjmy / limit DPH 2 000 000 Kč</div><div class="v">${money(taxable)} ${taxable<2000000?'✓':'⚠'}</div></div>
     <div><div class="l">Příjmy celkem / limit jednoduchého účetnictví 3 000 000 Kč</div><div class="v">${money(incAll)} ${incAll<=3000000?'✓':'⚠'}</div></div>
-    <div><div class="l">EET 2.0: tržby klubovny (bez akcí ${money(eetAkce)}) / předpokládaná hranice drobné činnosti 300 000 Kč</div><div class="v">${money(eetBase)} ${eetBase<=300000?'✓':'⚠'}</div></div>
+    <div><div class="l">EET 2.0: tržby klubovny (akce zvlášť ${money(eetAkce)}) / předpokládaná hranice drobné činnosti 300 000 Kč</div><div class="v">${money(eetBase)} ${eetBase<=300000?'✓':'⚠'}</div></div>
     <div><div class="l">Zálohy vydané / vrácené</div><div class="v">${money(zOut)} / ${money(zIn)}</div></div>
   </div>
   ${!issues.length?'<div class="okbox"><b>Bez nálezů.</b> Zápisy v tomto roce nemají žádný z kontrolovaných problémů.</div>':''}
