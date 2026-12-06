@@ -54,6 +54,7 @@ function receipt(e,s,first){
     [L('Účel platby'),V(e.text)],
     [L('Kategorie'),V(e.cat)]
   ];
+  if(e.supplier&&e.supplier.name)rows.splice(2,0,[L('Dodavatel'),V(e.supplier.name+(e.supplier.ico?', IČO '+e.supplier.ico:'')+(e.supplier.addr?', '+e.supplier.addr:''),{fontSize:9})]);
   if(e.files&&e.files.length)rows.push([L('Přílohy'),V(e.files.map(f=>f.name).join(', '),{fontSize:9})]);
   rows.push([L('Pokladník'),V(s.keeper)]);
   const sig=t=>({stack:[
