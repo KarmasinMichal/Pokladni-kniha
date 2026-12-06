@@ -201,7 +201,7 @@ textarea{font:inherit;color:var(--ink);background:var(--paper);border:1px solid 
       <div class="f s3"><label for="fDoc">Číslo dokladu</label><input id="fDoc" placeholder="P-001/2026"></div>
       <div class="f s8"><label for="fText">Popis (text)</label><input id="fText" placeholder="např. Tržba za zboží, Nákup kancelářských potřeb"></div>
       <div class="f s4"><label for="fAmt">Částka (Kč)</label><input id="fAmt" inputmode="decimal" placeholder="0,00"></div>
-      <div class="f s4"><label for="fCat">Kategorie</label><select id="fCat"><option value="">— bez kategorie —</option><option>Tržba klubovna</option><option>Tržba akce</option><option>Tržba</option><option>Nákupy občerstvení</option><option>Pivo</option><option>Vybavení klubovna</option><option>Poplatky</option><option>Vybavení hasiči</option><option>Zálohy</option><option>Dary</option><option>Členské příspěvky</option><option>Dotace</option></select></div>
+      <div class="f s4"><label for="fCat">Kategorie</label><select id="fCat"><option value="">— bez kategorie —</option><option>Tržba klubovna</option><option>Tržba akce</option><option>Nákupy občerstvení</option><option>Pivo</option><option>Vybavení klubovna</option><option>Poplatky</option><option>Vybavení hasiči</option><option>Zálohy</option><option>Dary</option><option>Členské příspěvky</option><option>Dotace</option></select></div>
       <div class="f s8"><label for="fParty" id="fPartyLbl">Přijato od</label><input id="fParty" placeholder="jméno nebo firma (nepovinné, jinak se doplní ručně)" autocomplete="off"></div>
 <div class="f s12"><label for="fSup">Dodavatel (IČO nebo název firmy – vyhledá se v ARES, nepovinné)</label><div style="display:flex;gap:8px"><input id="fSup" placeholder="např. 26450691 nebo Makro" autocomplete="off"><button class="btn" id="fSupBtn" type="button">Hledat v ARES</button></div><div class="supres" id="fSupRes"></div><div id="fSupSel"></div></div>
 <div class="f s8"><label for="fFile">Faktura nebo doklad (PDF nebo fotka, nejvýš 5 MB)</label><input type="file" id="fFile" accept="application/pdf,image/*" multiple><div class="att" id="fFiles"></div></div>
@@ -279,7 +279,7 @@ let entries=[]; // {id,date,doc,text,type,amount,created}
 let settings={firm:'',ico:'',address:'',keeper:'',opening:0};
 let type='in', editing=null, period='all', view='all', catF='all';
 const VIEWL={in:'jen příjmy',out:'jen výdaje'};
-const CATS=['Tržba','Tržba klubovna','Tržba akce','Nákupy občerstvení','Pivo','Vybavení klubovna','Poplatky','Vybavení hasiči','Zálohy','Dary','Členské příspěvky','Dotace'];
+const CATS=['Tržba klubovna','Tržba akce','Nákupy občerstvení','Pivo','Vybavení klubovna','Poplatky','Vybavení hasiči','Zálohy','Dary','Členské příspěvky','Dotace'];
 const NOCAT='__none__';
 const catName=c=>c===NOCAT?'bez kategorie':c;
 const catOk=e=>catF==='all'||(catF===NOCAT?!e.cat:e.cat===catF);
