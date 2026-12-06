@@ -69,6 +69,7 @@ input,select{font:inherit;color:var(--ink);background:var(--paper);border:1px so
 .att .chip{display:inline-flex;align-items:center}
 .att button.rm{border:0;background:none;color:var(--exp);font-size:15px;padding:0 4px}
 #fFiles{margin:6px 0 0}
+.supres{display:flex;flex-direction:column;gap:4px;margin-top:6px}.supres button{font:inherit;text-align:left;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:8px;padding:6px 10px;cursor:pointer}.supres button:hover{border-color:var(--teal)}.supres small{color:var(--muted)}#fSupSel{font-size:13px;margin-top:6px}#fSupSel button{border:0;background:none;color:var(--exp);cursor:pointer;font-size:16px}
 .sums{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px}
 @media(min-width:640px){.sums{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}}
 .sum{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
@@ -201,6 +202,7 @@ textarea{font:inherit;color:var(--ink);background:var(--paper);border:1px solid 
       <div class="f s4"><label for="fAmt">Částka (Kč)</label><input id="fAmt" inputmode="decimal" placeholder="0,00"></div>
       <div class="f s4"><label for="fCat">Kategorie</label><select id="fCat"><option value="">— bez kategorie —</option><option>Tržba klubovna</option><option>Tržba akce</option><option>Tržba</option><option>Nákupy občerstvení</option><option>Pivo</option><option>Vybavení klubovna</option><option>Poplatky</option><option>Vybavení hasiči</option><option>Zálohy</option><option>Dary</option><option>Členské příspěvky</option><option>Dotace</option></select></div>
       <div class="f s8"><label for="fParty" id="fPartyLbl">Přijato od</label><input id="fParty" placeholder="jméno nebo firma (nepovinné, jinak se doplní ručně)" autocomplete="off"></div>
+<div class="f s12"><label for="fSup">Dodavatel (IČO nebo název firmy – vyhledá se v ARES, nepovinné)</label><div style="display:flex;gap:8px"><input id="fSup" placeholder="např. 26450691 nebo Makro" autocomplete="off"><button class="btn" id="fSupBtn" type="button">Hledat v ARES</button></div><div class="supres" id="fSupRes"></div><div id="fSupSel"></div></div>
 <div class="f s8"><label for="fFile">Faktura nebo doklad (PDF nebo fotka, nejvýš 5 MB)</label><input type="file" id="fFile" accept="application/pdf,image/*" multiple><div class="att" id="fFiles"></div></div>
     </div>
     <div class="actions">
@@ -285,6 +287,9 @@ const sumsOf=rows=>rows.reduce((a,{e})=>{if(e.type==='in')a.inc+=e.amount;else a
 const filterLabel=()=>periodLabel(period)+(view==='all'?'':' – '+VIEWL[view])+(catF==='all'?'':' – kategorie: '+catName(catF));
 const MAXFILE=5*1024*1024, CHUNK=700000;
 let fileApi=null, formFiles=[], formRemoved=[];
+let formSupplier=null, aresList=[];
+function renderSup(){const el=$('fSupSel');if(!el)return;el.innerHTML=formSupplier?'Dodavatel: <b>'+esc(formSupplier.name)+'</b>'+(formSupplier.ico?', IČO '+esc(formSupplier.ico):'')+(formSupplier.addr?', '+esc(formSupplier.addr):'')+' <button type="button" data-supclr title="Odebrat dodavatele">×</button>':''}
+async function aresSearch(){const q=$('fSup').value.trim(), res=$('fSupRes');if(!q){res.textContent='Napište IČO nebo název firmy.';return}res.textContent='Hledám v ARES…';const A='https://ares.gov.cz/ekonomicke-subjekty-v-be/rest/ekonomicke-subjekty';const map=s=>({ico:s.ico||'',name:s.obchodniJmeno||'',addr:(s.sidlo&&s.sidlo.textovaAdresa)||'',dic:s.dic||''});try{let list=[];const dg=q.replace(/\s/g,'');if(/^\d{6,8}$/.test(dg)){const r=await fetch(A+'/'+dg.padStart(8,'0'));if(r.ok)list=[map(await r.json())]}else{const r=await fetch(A+'/vyhledat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({obchodniJmeno:q,pocet:10})});if(r.ok){const j=await r.json();list=(j.ekonomickeSubjekty||[]).map(map)}}aresList=list;res.innerHTML=list.length?list.map((s,i)=>'<button type="button" data-supi="'+i+'"><b>'+esc(s.name)+'</b> · IČO '+esc(s.ico)+'<br><small>'+esc(s.addr)+'</small></button>').join(''):'V ARES nic nenalezeno. Zkuste jiný název nebo IČO.';}catch(x){res.textContent='ARES teď neodpovídá, zkuste to za chvíli.'}}
 const fileChips=list=>list&&list.length?'<span class="att">'+list.map(f=>`<button type="button" data-file="${esc(f.id)}" data-name="${esc(f.name)}" title="Otevřít ${esc(f.name)}">📎 ${esc(f.name)}</button>`).join('')+'</span>':'';
 function renderFormFiles(){$('fFiles').innerHTML=formFiles.map(f=>`<span class="chip"><button type="button" data-file="${esc(f.id)}" data-name="${esc(f.name)}" title="Otevřít ${esc(f.name)}">📎 ${esc(f.name)}</button><button type="button" class="rm" data-rmfile="${esc(f.id)}" aria-label="Odebrat ${esc(f.name)}" title="Odebrat">×</button></span>`).join('')}
 async function openFile(id,name){
@@ -387,7 +392,7 @@ const vis=shown(c.rows), t=sumsOf(vis);
   $('firmline').textContent=settings.firm?[settings.firm,settings.ico?'IČO '+settings.ico:''].filter(Boolean).join(', '):'Doplňte název firmy v nastavení níže';
   const tb=$('rows');
   if(!vis.length){tb.innerHTML=`<tr><td colspan="7" class="empty">${entries.length?(catOn?'V tomto období nejsou v této kategorii žádné zápisy.':'V tomto období nejsou žádné zápisy.'):(document.body.classList.contains('ro')?'Zatím tu nejsou žádné zápisy.':'Zatím tu nic není. Zapište první příjem nebo výdaj nahoře.')}</td></tr>`;}
-  else tb.innerHTML=vis.slice().reverse().map(({e,bal})=>`<tr><td>${czDate(e.date)}</td><td>${esc(e.doc)}</td><td>${esc(e.text)}${e.cat?'<span class="catlbl">'+esc(e.cat)+'</span>':''}${fileChips(e.files)}</td>
+  else tb.innerHTML=vis.slice().reverse().map(({e,bal})=>`<tr><td>${czDate(e.date)}</td><td>${esc(e.doc)}</td><td>${esc(e.text)}${e.cat?'<span class="catlbl">'+esc(e.cat)+'</span>':''}${e.supplier?'<span class="catlbl" title="Dodavatel">'+esc(e.supplier.name)+'</span>':''}${fileChips(e.files)}</td>
       <td class="n ${e.type==='in'?'in':''}">${e.type==='in'?money(e.amount):''}</td>
       <td class="n ${e.type==='out'?'out':''}">${e.type==='out'?money(e.amount):''}</td>
       <td class="n">${money(bal)}</td>
@@ -419,7 +424,7 @@ const tot=catOn?`<span>Příjmy: <b>${money(t.inc)}</b></span><span>Výdaje: <b>
 
 /* ---------- formulář ---------- */
 function setType(t){type=t;$('fPartyLbl').textContent=t==='in'?'Přijato od':'Vyplaceno komu';$('tIn').setAttribute('aria-pressed',t==='in');$('tOut').setAttribute('aria-pressed',t==='out');if(!editing&&!$('fDoc').dataset.touched)$('fDoc').value=nextDoc(t,$('fDate').value)}
-function resetForm(){editing=null;$('fText').value='';$('fCat').value='';$('fParty').value='';$('fAmt').value='';$('fDoc').dataset.touched='';$('fDate').value=today();$('saveBtn').textContent='Zapsat';$('cancelBtn').hidden=true;$('formTitle').textContent='Nový zápis';$('fFile').value='';formFiles=[];formRemoved=[];renderFormFiles();setType(type)}
+function resetForm(){editing=null;$('fText').value='';$('fCat').value='';$('fParty').value='';$('fSup').value='';$('fSupRes').innerHTML='';formSupplier=null;renderSup();$('fAmt').value='';$('fDoc').dataset.touched='';$('fDate').value=today();$('saveBtn').textContent='Zapsat';$('cancelBtn').hidden=true;$('formTitle').textContent='Nový zápis';$('fFile').value='';formFiles=[];formRemoved=[];renderFormFiles();setType(type)}
 $('tIn').onclick=()=>setType('in');$('tOut').onclick=()=>setType('out');
 $('fDoc').oninput=()=>{$('fDoc').dataset.touched='1'};
 $('fDate').onchange=()=>{if(!editing&&!$('fDoc').dataset.touched)$('fDoc').value=nextDoc(type,$('fDate').value)};
@@ -437,6 +442,7 @@ $('saveBtn').onclick=async()=>{
   const e={...(base||{}),id:base?base.id:'e_'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),date,doc:$('fDoc').value.trim()||nextDoc(type,date),text,type,amount:amt,created:base?base.created:Date.now()};
   const cv=$('fCat').value; if(cv)e.cat=cv; else delete e.cat;
 const pv=$('fParty').value.trim(); if(pv)e.party=pv; else delete e.party;
+if(formSupplier)e.supplier=formSupplier; else delete e.supplier;
   const files=[...formFiles], removed=[...formRemoved];
   if(picked.length){
     btn.disabled=true;const lbl=btn.textContent;btn.textContent='Nahrávám soubory…';
@@ -459,12 +465,16 @@ $('fFiles').onclick=ev=>{
   if(op)openFile(op.dataset.file,op.dataset.name);
 };
 $('cancelBtn').onclick=resetForm;
+$('fSupBtn').onclick=aresSearch;
+$('fSup').onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();aresSearch()}};
+$('fSupRes').onclick=ev=>{const b=ev.target.closest('[data-supi]');if(!b)return;formSupplier=aresList[+b.dataset.supi];$('fSupRes').innerHTML='';$('fSup').value='';renderSup()};
+$('fSupSel').onclick=ev=>{if(ev.target.closest('[data-supclr]')){formSupplier=null;renderSup()}};
 $('fAmt').onkeydown=e=>{if(e.key==='Enter')$('saveBtn').click()};
 $('rows').onclick=ev=>{
   const fb=ev.target.closest('[data-file]');if(fb){openFile(fb.dataset.file,fb.dataset.name);return}
   const ed=ev.target.closest('[data-edit]'), dl=ev.target.closest('[data-del]');
   if(ed){const e=entries.find(x=>x.id===ed.dataset.edit);if(!e)return;editing=e.id;type=e.type;setType(e.type);
-    $('fDate').value=e.date;$('fDoc').value=e.doc;$('fCat').value=e.cat||'';$('fParty').value=e.party||'';$('fText').value=e.text;$('fAmt').value=String(e.amount).replace('.',',');$('fFile').value='';formFiles=[...(e.files||[])];formRemoved=[];renderFormFiles();$('formMsg').textContent='';
+    $('fDate').value=e.date;$('fDoc').value=e.doc;$('fCat').value=e.cat||'';$('fParty').value=e.party||'';formSupplier=e.supplier||null;$('fSup').value='';$('fSupRes').innerHTML='';renderSup();$('fText').value=e.text;$('fAmt').value=String(e.amount).replace('.',',');$('fFile').value='';formFiles=[...(e.files||[])];formRemoved=[];renderFormFiles();$('formMsg').textContent='';
     $('saveBtn').textContent='Uložit změny';$('cancelBtn').hidden=false;$('formTitle').textContent='Úprava zápisu';window.scrollTo({top:0,behavior:'smooth'});$('fText').focus({preventScroll:true})}
   if(dl){const e=entries.find(x=>x.id===dl.dataset.del);const nf=e&&e.files?e.files.length:0;if(e&&confirm('Smazat zápis „'+e.text+'“ ('+money(e.amount)+')'+(nf?' včetně přiložených souborů ('+nf+')':'')+'?')){const fl=e.files||[];removeEntry(e.id).then(async()=>{if(cloud&&cloud.deleteFile)for(const f of fl){try{await cloud.deleteFile(f.id)}catch(x){}}});toast('Smazáno')}}
 };
@@ -714,7 +724,7 @@ document.body.classList.add('locked'); fillSettings(); initCloud();
 })();
 </script>
 <script src="zalozky.js?v=18"></script>
-<script src="doklady.js?v=3"></script>
+<script src="doklady.js?v=4"></script>
 <script src="dokumenty.js?v=4"></script>
 <script src="tiskove.js?v=1"></script>
 </body>
