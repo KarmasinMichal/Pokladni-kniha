@@ -317,7 +317,8 @@ const CHECKS=[
  ['inventura','Revizor kontroluje pokladní hotovost (podle stanov minimálně 2× ročně) a o kontrole je zápis se stavem hotovosti.'],
  ['revizor','Revizor sboru je zvolen valnou hromadou, není členem výboru (starosta, náměstek, velitel, hospodář ani jiný člen výboru revizorem být nemůže) a nevede účetnictví sboru.'],
  ['majetek','K 31. 12. proběhne inventarizace majetku a pokladní hotovosti.'],
- ['archiv','Doklady a knihy se archivují nejméně 5 let po skončení roku.'],
+ ['archiv','Doklady a účetní knihy se archivují nejméně 5 let, přehled o příjmech a výdajích a přehled o majetku a závazcích 10 let po skončení roku (§ 31 zákona o účetnictví).'],
+ ['sbirka','Přehled o majetku a závazcích je nejpozději do 12 měsíců po skončení roku uložen do sbírky listin spolkového rejstříku (§ 21a zákona o účetnictví).'],
  ['provozovna','Klubovna (a stánek na akcích) je oznámena jako provozovna a označena názvem, IČO, odpovědnou osobou a prodejní dobou.'],
  ['hygiena','Obsluha občerstvení má zdravotní průkazy u sebe; stravovací služba je oznámena KHS/SZPI a dodržujeme hygienu (HACCP).'],
  ['alergeny','U jídla na akcích je písemně a viditelně uveden seznam alergenů a ceník.'],
@@ -568,7 +569,7 @@ function taxCalc(y){
   return {rows:[['10','Rozdíl mezi příjmy a výdaji',kc(r10)],['40','Výdaje, které nejsou daňovými výdaji',kc(r40)],['101','Příjmy, které nejsou předmětem daně (§ 18a)',kc(r101)],['110','Příjmy osvobozené od daně',kc(r110)],['200','Základ daně / ztráta',kc(r200)],['251','Snížení základu daně podle § 20 odst. 7',kc(r251)],['270','Základ daně zaokrouhlený na tisíce dolů',kc(r270)],['280','Sazba daně','21 %'],['290','Daň',kc(r290)]],
     note:'Zdaňovaná (hospodářská) činnost: příjmy '+kc(g.zd.i)+', výdaje '+kc(g.zd.o)+'. Hlavní činnost: příjmy '+kc(g.hl.i)+', výdaje '+kc(g.hl.o)+'. Průběžné položky se nezapočítávají. Čísla řádků ověřte s aktuálním vzorem tiskopisu.'};
 }
-const FORMS=[['pv','Přehled o příjmech a výdajích','Výkaz pro finanční úřad (příloha k přiznání) a do sbírky listin. Vyplní se sám z pokladní knihy.',docPV,true],
+const FORMS=[['pv','Přehled o příjmech a výdajích','Výkaz pro finanční úřad (příloha k přiznání). Do sbírky listin se ukládat nemusí. Vyplní se sám z pokladní knihy.',docPV,true],
  ['mz','Přehled o majetku a závazcích','Povinný výkaz pro finanční úřad a sbírku listin. Hotovost, majetek a závazky k začátku a konci roku.',docMZ,true],
  ['km','Inventurní soupis majetku','Kniha majetku k inventuře k 31. 12. se sloupcem pro fyzickou kontrolu a podpisy komise.',docKM,true],
  ['rev','Zápis o kontrole pokladní hotovosti','Revize pokladny k podpisu revizorem. Stav podle knihy se doplní sám, skutečný stav se spočítá na místě.',docRev,false],
@@ -598,7 +599,7 @@ function renderForms(){
    <select id="loanSel" style="margin-top:8px;max-width:420px"><option value="">Prázdná smlouva</option>${debtsAll().map(d=>`<option value="${d.id}">${esc((d.kind==='z'?'Sbor si půjčil od: ':'Sbor půjčil: ')+(d.party||'')+' – '+PK.money(d.amount))}</option>`).join('')}</select></div>
    <div class="actions" style="margin:0"><button class="btn" type="button" data-loan="view">Zobrazit</button><button class="btn primary" type="button" data-loan="download">Stáhnout PDF</button><button class="btn" type="button" data-loan="share">Odeslat</button></div></div>
   <div class="infobox"><b>DPH:</b> sbor není plátcem DPH, formulář k DPH se nepodává. Plátcem by se stal až při obratu nad 2 000 000 Kč za kalendářní rok (zdaňované příjmy ${formYear}: ${money(zd)}).</div>
-  <div class="infobox"><b>Jak odeslat na finanční úřad:</b> přiznání k dani z příjmů se podává elektronicky přes portál <a href="https://www.mojedane.cz" target="_blank" rel="noopener">Moje daně</a> (přihlášení datovou schránkou sboru). Údaje z „Podkladu pro daňové přiznání“ přepíšete do formuláře a oba přehledy (o příjmech a výdajích, o majetku a závazcích) nahrajete jako přílohy v PDF. Přehledy se také ukládají do sbírky listin spolkového rejstříku. Zápis o revizi pokladny a inventurní soupis se nikam neposílají – podepsané se ukládají k účetnictví.</div>
+  <div class="infobox"><b>Jak odeslat na finanční úřad:</b> přiznání k dani z příjmů se podává elektronicky přes portál <a href="https://www.mojedane.cz" target="_blank" rel="noopener">Moje daně</a> (přihlášení datovou schránkou sboru). Údaje z „Podkladu pro daňové přiznání“ přepíšete do formuláře a oba přehledy (o příjmech a výdajích, o majetku a závazcích) nahrajete jako přílohy v PDF. Přehled o majetku a závazcích se navíc musí uložit do sbírky listin spolkového rejstříku (přehled o příjmech a výdajích nemusí). Zápis o revizi pokladny a inventurní soupis se nikam neposílají – podepsané se ukládají k účetnictví.</div>
   <p class="note">Výkazy jsou v tisících Kč podle vyhlášky č. 325/2015 Sb. Před podpisem je zkontrolujte; aplikace nenahrazuje účetní ani daňového poradce.</p>`;
   $('formYearSel').onchange=e=>{formYear=e.target.value;renderForms()};
   el.querySelectorAll('[data-form]').forEach(b=>b.onclick=()=>makeForm(b.dataset.form,b.dataset.mode,b));
@@ -692,7 +693,7 @@ function lawsHTML(){
     '<b>§ 13b</b> – účetní knihy v jednoduchém účetnictví: peněžní deník (tato pokladní kniha), kniha pohledávek a závazků a pomocné knihy o ostatních složkách majetku (záložky Závazky a pohledávky a Majetek).',
     '<b>§ 11</b> – každý zápis musí mít účetní doklad: označení, obsah, účastníky, částku, datum vyhotovení a uskutečnění a podpis odpovědné osoby.',
     '<b>§ 29 a § 30</b> – inventarizace majetku, závazků a pokladní hotovosti nejméně jednou ročně k 31. 12.',
-    '<b>§ 31</b> – účetní záznamy a doklady se archivují nejméně 5 let po skončení účetního období.'])}
+    '<b>§ 31</b> – účetní záznamy a doklady se archivují nejméně 5 let, přehledy (účetní závěrka) 10 let po skončení účetního období.'])}
   ${L('Vyhláška č. 325/2015 Sb., pro jednotky vedoucí jednoduché účetnictví','https://www.zakonyprolidi.cz/cs/2015-325',[
     'Peněžní deník: chronologické zápisy, členění příjmů a výdajů podle druhu (kategorie), průběžné položky (zálohy, převody, půjčky) zvlášť, zůstatky na začátku a konci období.',
     '<b>Příloha č. 1</b> – přehled o příjmech a výdajích v členění na hlavní a hospodářskou činnost (v tisících Kč).',
