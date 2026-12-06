@@ -200,7 +200,8 @@ textarea{font:inherit;color:var(--ink);background:var(--paper);border:1px solid 
       <div class="f s8"><label for="fText">Popis (text)</label><input id="fText" placeholder="např. Tržba za zboží, Nákup kancelářských potřeb"></div>
       <div class="f s4"><label for="fAmt">Částka (Kč)</label><input id="fAmt" inputmode="decimal" placeholder="0,00"></div>
       <div class="f s4"><label for="fCat">Kategorie</label><select id="fCat"><option value="">— bez kategorie —</option><option>Tržba</option><option>Nákupy občerstvení</option><option>Pivo</option><option>Vybavení klubovna</option><option>Poplatky</option><option>Vybavení hasiči</option><option>Zálohy</option><option>Dary</option></select></div>
-      <div class="f s8"><label for="fFile">Faktura nebo doklad (PDF nebo fotka, nejvýš 5 MB)</label><input type="file" id="fFile" accept="application/pdf,image/*" multiple><div class="att" id="fFiles"></div></div>
+      <div class="f s8"><label for="fParty" id="fPartyLbl">Přijato od</label><input id="fParty" placeholder="jméno nebo firma (nepovinné, jinak se doplní ručně)" autocomplete="off"></div>
+<div class="f s8"><label for="fFile">Faktura nebo doklad (PDF nebo fotka, nejvýš 5 MB)</label><input type="file" id="fFile" accept="application/pdf,image/*" multiple><div class="att" id="fFiles"></div></div>
     </div>
     <div class="actions">
       <button class="btn primary" id="saveBtn" type="button">Zapsat</button>
@@ -417,8 +418,8 @@ const tot=catOn?`<span>Příjmy: <b>${money(t.inc)}</b></span><span>Výdaje: <b>
 }
 
 /* ---------- formulář ---------- */
-function setType(t){type=t;$('tIn').setAttribute('aria-pressed',t==='in');$('tOut').setAttribute('aria-pressed',t==='out');if(!editing&&!$('fDoc').dataset.touched)$('fDoc').value=nextDoc(t,$('fDate').value)}
-function resetForm(){editing=null;$('fText').value='';$('fCat').value='';$('fAmt').value='';$('fDoc').dataset.touched='';$('fDate').value=today();$('saveBtn').textContent='Zapsat';$('cancelBtn').hidden=true;$('formTitle').textContent='Nový zápis';$('fFile').value='';formFiles=[];formRemoved=[];renderFormFiles();setType(type)}
+function setType(t){type=t;$('fPartyLbl').textContent=t==='in'?'Přijato od':'Vyplaceno komu';$('tIn').setAttribute('aria-pressed',t==='in');$('tOut').setAttribute('aria-pressed',t==='out');if(!editing&&!$('fDoc').dataset.touched)$('fDoc').value=nextDoc(t,$('fDate').value)}
+function resetForm(){editing=null;$('fText').value='';$('fCat').value='';$('fParty').value='';$('fAmt').value='';$('fDoc').dataset.touched='';$('fDate').value=today();$('saveBtn').textContent='Zapsat';$('cancelBtn').hidden=true;$('formTitle').textContent='Nový zápis';$('fFile').value='';formFiles=[];formRemoved=[];renderFormFiles();setType(type)}
 $('tIn').onclick=()=>setType('in');$('tOut').onclick=()=>setType('out');
 $('fDoc').oninput=()=>{$('fDoc').dataset.touched='1'};
 $('fDate').onchange=()=>{if(!editing&&!$('fDoc').dataset.touched)$('fDoc').value=nextDoc(type,$('fDate').value)};
@@ -435,6 +436,7 @@ $('saveBtn').onclick=async()=>{
   const base=editing?entries.find(e=>e.id===editing):null;
   const e={...(base||{}),id:base?base.id:'e_'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),date,doc:$('fDoc').value.trim()||nextDoc(type,date),text,type,amount:amt,created:base?base.created:Date.now()};
   const cv=$('fCat').value; if(cv)e.cat=cv; else delete e.cat;
+const pv=$('fParty').value.trim(); if(pv)e.party=pv; else delete e.party;
   const files=[...formFiles], removed=[...formRemoved];
   if(picked.length){
     btn.disabled=true;const lbl=btn.textContent;btn.textContent='Nahrávám soubory…';
@@ -462,7 +464,7 @@ $('rows').onclick=ev=>{
   const fb=ev.target.closest('[data-file]');if(fb){openFile(fb.dataset.file,fb.dataset.name);return}
   const ed=ev.target.closest('[data-edit]'), dl=ev.target.closest('[data-del]');
   if(ed){const e=entries.find(x=>x.id===ed.dataset.edit);if(!e)return;editing=e.id;type=e.type;setType(e.type);
-    $('fDate').value=e.date;$('fDoc').value=e.doc;$('fCat').value=e.cat||'';$('fText').value=e.text;$('fAmt').value=String(e.amount).replace('.',',');$('fFile').value='';formFiles=[...(e.files||[])];formRemoved=[];renderFormFiles();$('formMsg').textContent='';
+    $('fDate').value=e.date;$('fDoc').value=e.doc;$('fCat').value=e.cat||'';$('fParty').value=e.party||'';$('fText').value=e.text;$('fAmt').value=String(e.amount).replace('.',',');$('fFile').value='';formFiles=[...(e.files||[])];formRemoved=[];renderFormFiles();$('formMsg').textContent='';
     $('saveBtn').textContent='Uložit změny';$('cancelBtn').hidden=false;$('formTitle').textContent='Úprava zápisu';window.scrollTo({top:0,behavior:'smooth'});$('fText').focus({preventScroll:true})}
   if(dl){const e=entries.find(x=>x.id===dl.dataset.del);const nf=e&&e.files?e.files.length:0;if(e&&confirm('Smazat zápis „'+e.text+'“ ('+money(e.amount)+')'+(nf?' včetně přiložených souborů ('+nf+')':'')+'?')){const fl=e.files||[];removeEntry(e.id).then(async()=>{if(cloud&&cloud.deleteFile)for(const f of fl){try{await cloud.deleteFile(f.id)}catch(x){}}});toast('Smazáno')}}
 };
@@ -712,6 +714,6 @@ document.body.classList.add('locked'); fillSettings(); initCloud();
 })();
 </script>
 <script src="zalozky.js?v=14"></script>
-<script src="doklady.js?v=1"></script>
+<script src="doklady.js?v=2"></script>
 </body>
 </html>
