@@ -234,7 +234,8 @@ const NAVOD={
       ['Kontrola evidence','automatická kontrola zápisů (chybějící kategorie, duplicitní čísla, zálohy, hotovostní limit, limity DPH a jednoduchého účetnictví) a kontrolní seznam povinností k odškrtnutí'],
       ['Závazky a pohledávky','kniha závazků a pohledávek propojená se zápisy, tisk knihy, smlouva o zápůjčce s potvrzením o vrácení'],
       ['Formuláře','Přehled o příjmech a výdajích, Přehled o majetku a závazcích, Inventurní soupis, Zápis o kontrole pokladní hotovosti, Podklad pro daňové přiznání, Kniha pohledávek – vše vyplněné, ke stažení jako PDF nebo k odeslání'],
-      ['Dokumenty','tato vnitřní směrnice o vedení účetnictví a tento návod – zobrazení i PDF']
+      ['Dokumenty','tato vnitřní směrnice o vedení účetnictví a tento návod – zobrazení i PDF'],
+      ['Tiskové sestavy','všechny tiskové výstupy na jednom místě: zvolíte rok a měsíc (nebo celý rok) a stáhnete pokladní knihu, pokladní doklady, oba přehledy, inventurní soupis, knihu pohledávek a závazků, daňové přiznání, zápis o kontrole pokladny, směrnici nebo návod']
     ]}},
     {h:'9. Postup na konci roku'},
     {ol:[
