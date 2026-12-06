@@ -29,12 +29,14 @@ function slovy(v){
 
 /* ---------- pdfMake ---------- */
 let lib=null;
-function loadScript(src){return new Promise((ok,ko)=>{const sc=document.createElement('script');sc.src=src;sc.onload=ok;sc.onerror=ko;document.head.appendChild(sc)})}
+function loadScript(src){return new Promise((ok,ko)=>{const sc=document.createElement('script');const fail=()=>{sc.remove();ko(new Error('nelze načíst knihovnu PDF z '+src.split('/')[2]))};const tm=setTimeout(fail,20000);sc.src=src;sc.onload=()=>{clearTimeout(tm);ok()};sc.onerror=()=>{clearTimeout(tm);fail()};document.head.appendChild(sc)})}
 function loadPdf(){
   if(window.pdfMake&&window.pdfMake.vfs)return Promise.resolve();
   if(lib)return lib;
-  lib=(window.pdfMake?Promise.resolve():loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.10/pdfmake.min.js'))
-    .then(()=>window.pdfMake.vfs?null:loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.10/vfs_fonts.js'))
+  const C1='https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.10/',C2='https://cdn.jsdelivr.net/npm/pdfmake@0.2.10/build/';
+  const ld=f=>loadScript(C1+f).catch(()=>loadScript(C2+f));
+  lib=(window.pdfMake?Promise.resolve():ld('pdfmake.min.js'))
+    .then(()=>window.pdfMake.vfs?null:ld('vfs_fonts.js'))
     .catch(e=>{lib=null;throw e});
   return lib;
 }
@@ -93,7 +95,7 @@ function showReady(file,name){
   const o=document.createElement('div');o.id='pkReady';
   o.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px';
   const bs='display:block;width:100%;box-sizing:border-box;margin:8px 0;padding:14px;border-radius:10px;border:1px solid #ccc;background:#fff;color:#222;font-size:17px;text-align:center;text-decoration:none;cursor:pointer;';
-  const can=!!(navigator.canShare&&navigator.canShare({files:[file]}));
+  let can=false;try{can=!!(navigator.canShare&&navigator.canShare({files:[file]}))}catch(_){}
   o.innerHTML='<div style="background:#fff;border-radius:14px;padding:18px;max-width:360px;width:100%;box-shadow:0 8px 30px rgba(0,0,0,.3)">'+
     '<div style="font-weight:600;font-size:18px;margin-bottom:4px">Doklad je připravený</div>'+
     '<div style="color:#666;font-size:14px;margin-bottom:8px">'+window.PK.esc(name)+'</div>'+
@@ -120,7 +122,7 @@ async function make(list,name,btn){
     const w=window.open(url,'_blank');
     if(!w){const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove()}
     setTimeout(()=>URL.revokeObjectURL(url),120000);
-  }catch(e){console.error(e);toast('Doklad se nepodařilo vytvořit, zkontrolujte připojení')}
+  }catch(e){console.error(e);toast('Doklad se nepodařilo vytvořit: '+(e&&e.message?e.message:String(e)))}
   finally{if(btn){btn.disabled=false;btn.textContent=lbl}}
 }
 const fname=d=>String(d||'doklad').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'');
