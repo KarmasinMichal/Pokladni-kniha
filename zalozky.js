@@ -4,9 +4,9 @@ const PK=window.PK; if(!PK)return;
 const $=id=>document.getElementById(id);
 const esc=PK.esc, czDate=PK.czDate;
 const money=v=>PK.money(v);
-const CATS=['Tržba','Nákupy občerstvení','Pivo','Vybavení klubovna','Poplatky','Vybavení hasiči','Zálohy','Dary'];
-const GROUPS={zd:'Vedlejší (hospodářská) činnost – zdaňuje se',hl:'Hlavní činnost – mimo předmět daně (§ 18a)',os:'Osvobozené / nesouvisející (dary)',pr:'Průběžné položky – nezapočítávají se'};
-const DEF={'Tržba':'zd','Pivo':'zd','Nákupy občerstvení':'zd','Vybavení klubovna':'hl','Vybavení hasiči':'hl','Poplatky':'hl','Zálohy':'pr','Dary':'os','':'hl'};
+const CATS=['Tržba','Nákupy občerstvení','Pivo','Vybavení klubovna','Poplatky','Vybavení hasiči','Zálohy','Dary','Členské příspěvky','Dotace'];
+const GROUPS={zd:'Vedlejší (hospodářská) činnost – zdaňuje se',hl:'Hlavní činnost – mimo předmět daně (§ 18a)',os:'Osvobozené / nesouvisející (dary)',pr:'Průběžné položky – nezapočítávají se',np:'Není předmětem daně – dotace z veřejných rozpočtů (§ 18a)'};
+const DEF={'Tržba':'zd','Pivo':'zd','Nákupy občerstvení':'zd','Vybavení klubovna':'hl','Vybavení hasiči':'hl','Poplatky':'hl','Zálohy':'pr','Dary':'os','Členské příspěvky':'os','Dotace':'np','':'hl'};
 const ASSET_CATS=['Vybavení klubovna','Vybavení hasiči'];
 const DHM_LIMIT=80000;
 let tab='book', taxYear=null, assetYear=null, showOther=false;
@@ -94,11 +94,11 @@ function deadline(y){ // 4 měsíce po konci roku – elektronicky; posun na pra
 /* ---------- daňové přiznání ---------- */
 function dppo(y){
   const E=PK.entries.filter(e=>(e.date||'').startsWith(y));
-  const cats={}; const g={zd:{i:0,o:0},hl:{i:0,o:0},os:{i:0,o:0},pr:{i:0,o:0}}; const big=[];
+  const cats={}; const g={zd:{i:0,o:0},hl:{i:0,o:0},os:{i:0,o:0},pr:{i:0,o:0},np:{i:0,o:0}}; const big=[];
   E.forEach(e=>{const c=e.cat||''; cats[c]=cats[c]||{i:0,o:0}; const k=e.type==='in'?'i':'o'; cats[c][k]+=e.amount; g[groupOf(c)][k]+=e.amount; if(e.amount>270000)big.push(e)});
-  const inc=g.zd.i+g.hl.i+g.os.i, out=g.zd.o+g.hl.o+g.os.o, hlLoss=g.hl.o>=g.hl.i;
-  const R={}; R[10]=Math.round(inc-out); R[40]=Math.round((hlLoss?g.hl.o:0)+g.os.o); R[70]=R[40];
-  R[101]=Math.round(hlLoss?g.hl.i:0); R[110]=Math.round(g.os.i); R[170]=R[101]+R[110];
+  const inc=g.zd.i+g.hl.i+g.os.i+g.np.i, out=g.zd.o+g.hl.o+g.os.o+g.np.o, hlLoss=g.hl.o>=g.hl.i;
+  const R={}; R[10]=Math.round(inc-out); R[40]=Math.round((hlLoss?g.hl.o:0)+g.os.o+g.np.o); R[70]=R[40];
+  R[101]=Math.round((hlLoss?g.hl.i:0)+g.np.i); R[110]=Math.round(g.os.i); R[170]=R[101]+R[110];
   R[200]=R[10]+R[70]-R[170]; R[220]=R[200]; const loss=R[220]<=0;
   R[230]=0; R[250]=loss?0:R[220];
   R[251]=loss?0:Math.round(Math.min(R[250],Math.max(Math.min(R[250]*0.3,1000000),300000)));
@@ -483,7 +483,7 @@ const ROWI=[['01','Prodej zboží'],['02','Prodej výrobků a služeb'],['03','P
 const ROWO=[['01','Dlouhodobý nehmotný a hmotný majetek'],['02','Materiál'],['03','Zboží'],['04','Služby'],['05','Mzdy'],['06','Pojistné za zaměstnance a zaměstnavatele'],['07','Ostatní osobní výdaje'],['08','Ostatní'],['09','Průběžné položky'],['10','Kursové rozdíly']];
 function rowOf(e){const c=e.cat||'',g=groupOf(c);
   if(g==='pr')return e.type==='in'?'08':'09';
-  if(e.type==='in'){if(c==='Tržba'||c==='Pivo'||c==='Nákupy občerstvení')return '01'; if(c==='Dary')return '04'; return '07'}
+  if(e.type==='in'){if(c==='Tržba'||c==='Pivo'||c==='Nákupy občerstvení')return '01'; if(c==='Dary')return '04'; if(c==='Členské příspěvky')return '05'; if(c==='Dotace')return '06'; return '07'}
   if((c==='Vybavení klubovna'||c==='Vybavení hasiči')||e.asset===true)return e.amount>DHM_LIMIT?'01':'02';
   if(c==='Pivo'||c==='Nákupy občerstvení')return '03'; if(c==='Tržba')return '03'; return '08';
 }
@@ -562,9 +562,9 @@ async function docTax(y){const o=await orgInfo(); const D=dppo(y),R=D.R,ds=dpSet
     {text:'Přílohy: Přehled o příjmech a výdajích a Přehled o majetku a závazcích (příl. č. 1 a 2 vyhl. č. 325/2015 Sb.). Přiznání se podává elektronicky do '+deadline(y)+' (Moje daně / EPO, datová schránka). Tento výtisk je podklad vyplněný z pokladní knihy, nikoli úřední tiskopis.',fontSize:7.5,color:'#444',margin:[0,6,0,0]},
     sign(['Datum','Podpis osoby oprávněné k podpisu'])]};}
 function taxCalc(y){
-  const E=PK.entries.filter(e=>e.date.startsWith(y)); const g={zd:{i:0,o:0},hl:{i:0,o:0},os:{i:0,o:0},pr:{i:0,o:0}};
+  const E=PK.entries.filter(e=>e.date.startsWith(y)); const g={zd:{i:0,o:0},hl:{i:0,o:0},os:{i:0,o:0},pr:{i:0,o:0},np:{i:0,o:0}};
   E.forEach(e=>{g[groupOf(e.cat||'')][e.type==='in'?'i':'o']+=e.amount});
-  const inc=g.zd.i+g.hl.i+g.os.i,out=g.zd.o+g.hl.o+g.os.o,r10=inc-out,hlLoss=g.hl.o>=g.hl.i,r40=(hlLoss?g.hl.o:0)+g.os.o,r101=hlLoss?g.hl.i:0,r110=g.os.i,r200=r10+r40-r101-r110,base=Math.max(0,r200);
+  const inc=g.zd.i+g.hl.i+g.os.i+g.np.i,out=g.zd.o+g.hl.o+g.os.o+g.np.o,r10=inc-out,hlLoss=g.hl.o>=g.hl.i,r40=(hlLoss?g.hl.o:0)+g.os.o+g.np.o,r101=(hlLoss?g.hl.i:0)+g.np.i,r110=g.os.i,r200=r10+r40-r101-r110,base=Math.max(0,r200);
   const r251=base>0?Math.min(base,Math.max(Math.min(base*0.3,1000000),300000)):0,r270=Math.max(0,Math.floor((base-r251)/1000)*1000),r290=Math.round(r270*0.21);
   return {rows:[['10','Rozdíl mezi příjmy a výdaji',kc(r10)],['40','Výdaje, které nejsou daňovými výdaji',kc(r40)],['101','Příjmy, které nejsou předmětem daně (§ 18a)',kc(r101)],['110','Příjmy osvobozené od daně',kc(r110)],['200','Základ daně / ztráta',kc(r200)],['251','Snížení základu daně podle § 20 odst. 7',kc(r251)],['270','Základ daně zaokrouhlený na tisíce dolů',kc(r270)],['280','Sazba daně','21 %'],['290','Daň',kc(r290)]],
     note:'Zdaňovaná (hospodářská) činnost: příjmy '+kc(g.zd.i)+', výdaje '+kc(g.zd.o)+'. Hlavní činnost: příjmy '+kc(g.hl.i)+', výdaje '+kc(g.hl.o)+'. Průběžné položky se nezapočítávají. Čísla řádků ověřte s aktuálním vzorem tiskopisu.'};
