@@ -580,7 +580,7 @@ const FORMS=[['pv','Přehled o příjmech a výdajích','Výkaz pro finanční �
 async function makeForm(key,mode,btn){
   const f=FORMS.find(x=>x[0]===key); const lbl=btn.textContent; btn.disabled=true; btn.textContent='Připravuji…';
   try{await loadPdfX(); const dd=await f[3](formYear); const name=key+'-'+(f[4]?formYear:PK.today())+'-SDH.pdf';
-    const blob=await new Promise(ok=>pdfMake.createPdf(dd).getBlob(ok)); const file=new File([blob],name,{type:'application/pdf'});
+    const blob=await new Promise(ok=>pdfMake.createPdf(dd).getBlob(ok)); const file=new File([blob],name,{type:'application/pdf'}); if(window.pkPdfReady){window.pkPdfReady(file,name);return}
     if(mode==='share'&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:f[1],text:f[1]+' – '+(PK.settings.firm||'')});return}catch(e){if(e&&e.name==='AbortError')return}}
     if(mode==='view'){window.open(URL.createObjectURL(file),'_blank');return}
     const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();a.remove();
@@ -612,7 +612,7 @@ function renderForms(){
 /* ---------- kniha závazků a pohledávek + smlouva o zápůjčce (PDF) ---------- */
 async function runPdf(build,name,mode,btn,title){
   const lbl=btn.textContent; btn.disabled=true; btn.textContent='Připravuji…';
-  try{await loadPdfX(); const dd=await build(); const blob=await new Promise(ok=>pdfMake.createPdf(dd).getBlob(ok)); const file=new File([blob],name,{type:'application/pdf'});
+  try{await loadPdfX(); const dd=await build(); const blob=await new Promise(ok=>pdfMake.createPdf(dd).getBlob(ok)); const file=new File([blob],name,{type:'application/pdf'}); if(window.pkPdfReady){window.pkPdfReady(file,name);return}
     if(mode==='share'&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title});return}catch(e){if(e&&e.name==='AbortError')return}}
     if(mode==='view'){window.open(URL.createObjectURL(file),'_blank');return}
     const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();a.remove();
