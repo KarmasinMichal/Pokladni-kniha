@@ -104,9 +104,7 @@ function applySearch(){const tb=$('rows');if(!tb)return;const terms=norm(searchQ
     const ok=!terms.length||terms.every(t=>hay(e).includes(t));tr.style.display=ok?'':'none';if(ok){n++;if(e.type==='in')inc+=e.amount;else out+=e.amount}});
   const info=$('pkSearchInfo');if(info){const m=PK().money||(x=>x);info.textContent=terms.length?('Nalezeno '+n+' z '+tot+' · příjmy '+m(inc)+' · výdaje '+m(out)):''}}
 function initSearch(){if($('pkSearch'))return;const cf=$('catFilter');if(!cf)return;const box=cf.closest('.f')||cf.parentElement;
-  const f=document.createElement('div');f.className='f';f.style.minWidth='200px';
-  f.innerHTML='<label for="pkSearch">Hledat</label><input id="pkSearch" type="search" placeholder="např. makro, Míčka, 5000…" autocomplete="off"><div id="pkSearchInfo" class="note" style="margin:4px 0 0;font-size:12px"></div>';
-  box.after(f);const inp=$('pkSearch');let tm=null;
+  const f=document.createElement('div');f.className='f pk-search';f.style.cssText='margin:0 0 16px;width:100%';f.innerHTML='<label for="pkSearch">Hledat v zápisech</label><input id="pkSearch" type="search" placeholder="např. makro, Míčka, pivo, 5000…" autocomplete="off" style="width:100%;box-sizing:border-box"><div id="pkSearchInfo" class="note" style="margin:4px 0 0;font-size:12px"></div>';box.parentElement.before(f);const inp=$('pkSearch');let tm=null;
   inp.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>{searchQ=inp.value;applySearch()},150)});
   inp.addEventListener('keydown',ev=>{if(ev.key==='Escape'){inp.value='';searchQ='';applySearch()}});
   const tb=$('rows');if(tb)new MutationObserver(()=>{if(searchQ)applySearch()}).observe(tb,{childList:true})}
