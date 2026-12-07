@@ -8,6 +8,7 @@ const CATS=['Tržba','Tržba klubovna','Tržba akce','Nákupy občerstvení','Pi
 const GROUPS={zd:'Vedlejší (hospodářská) činnost – zdaňuje se',hl:'Hlavní činnost – mimo předmět daně (§ 18a)',os:'Osvobozené / nesouvisející (dary)',pr:'Průběžné položky – nezapočítávají se',np:'Není předmětem daně – dotace z veřejných rozpočtů (§ 18a)'};
 const DEF={'Tržba':'zd','Tržba klubovna':'zd','Tržba akce':'zd','Pivo':'zd','Nákupy občerstvení':'zd','Vybavení klubovna':'hl','Vybavení hasiči':'hl','Poplatky':'hl','Zálohy':'pr','Dary':'os','Členské příspěvky':'os','Dotace':'np','':'hl'};
 const ASSET_CATS=['Vybavení klubovna','Vybavení hasiči'];
+const av=e=>(e.assetName||e.assetPrice!=null)?Object.assign({},e,{text:e.assetName||e.text,amount:e.assetPrice!=null?e.assetPrice:e.amount}):e; /* majetek: vlastní název/cena položky, když doklad obsahuje i jiné zboží */
 const DHM_LIMIT=80000;
 let tab='book', taxYear=null, assetYear=null, showOther=false;
 
@@ -206,7 +207,7 @@ function renderAssets(){
   const el=$('tabAssets'); const ys=years(); if(!assetYear||!ys.includes(assetYear))assetYear=ys.includes('2026')?'2026':ys[0];
   const out=PK.entries.filter(e=>e.type==='out'&&(e.date||'').startsWith(assetYear)).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.created||0)-(b.created||0));
   const isAsset=e=>e.asset===true||(e.asset!==false&&ASSET_CATS.includes(e.cat)&&e.amount>0);
-  const A=out.filter(isAsset), O=out.filter(e=>!isAsset(e)&&e.amount>0);
+  const A=out.filter(isAsset).map(av), O=out.filter(e=>!isAsset(e)&&e.amount>0);
   const tot=A.reduce((s,e)=>s+e.amount,0), dhm=A.filter(e=>e.amount>DHM_LIMIT);
   const rowsA=A.map((e,i)=>`<tr><td class="nw">M-${String(i+1).padStart(3,'0')}/${assetYear}</td><td class="nw">${czDate(e.date)}</td><td>${esc(e.text)}<span class="sub" style="display:block;font-size:12px;color:var(--muted)">doklad ${esc(e.doc||'')}${e.cat?' · '+esc(e.cat):''}</span></td><td class="n">${money(e.amount)}</td><td>${e.amount>DHM_LIMIT?'<span class="pill dhm">Dlouhodobý hmotný</span>':'<span class="pill drm">Drobný – operativní evidence</span>'}</td>${isOwner()?`<td class="nw"><button data-off="${e.id}">Vyřadit</button></td>`:''}</tr>`).join('');
   const rowsO=O.map(e=>`<tr><td class="nw">${czDate(e.date)}</td><td>${esc(e.text)}${e.cat?'<span class="sub" style="display:block;font-size:12px;color:var(--muted)">'+esc(e.cat)+'</span>':''}</td><td class="n">${money(e.amount)}</td><td class="nw"><button data-on="${e.id}">Zařadit do majetku</button></td></tr>`).join('');
@@ -472,7 +473,7 @@ const kc=v=>money(v).replace(/\u202F/g,'\u00A0');
 const tis=v=>String(Math.round((v||0)/1000));
 function balanceAt(d){let b=+PK.settings.opening||0;PK.entries.forEach(e=>{if(e.date<=d)b+=e.type==='in'?e.amount:-e.amount});return b}
 function balanceBefore(d){let b=+PK.settings.opening||0;PK.entries.forEach(e=>{if(e.date<d)b+=e.type==='in'?e.amount:-e.amount});return b}
-function assetsAt(d){return PK.entries.filter(e=>e.type==='out'&&e.date<=d&&(e.asset===true||(e.asset!==false&&ASSET_CATS.includes(e.cat)&&e.amount>0)))}
+function assetsAt(d){return PK.entries.filter(e=>e.type==='out'&&e.date<=d&&(e.asset===true||(e.asset!==false&&ASSET_CATS.includes(e.cat)&&e.amount>0))).map(av)}
 function debtOpenAt(x,d){const born=!x.date||x.date<=d; if(!born)return 0; const paid=(x.links||[]).filter(l=>l.role==='uhrada').map(l=>entryById(l.id)).filter(e=>e&&e.date<=d).reduce((s,e)=>s+e.amount,0); return Math.max(0,(+x.amount||0)-paid-(+x.paidOther||0))}
 let regMini=null;
 async function orgInfo(){
