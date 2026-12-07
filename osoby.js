@@ -40,7 +40,7 @@ function render(){if(!sec||sec.hidden)return;const own=isOwner(),l=current().sor
   sec.querySelector('#osBody').innerHTML=l.length?l.map(row).join(''):'<tr><td colspan="5" class="empty">Seznam je prázdný.</td></tr>';
   sec.querySelector('#osOrph').innerHTML=orphan.length?'<p class="note">V zápisech jsou i jména, která v seznamu nejsou: '+orphan.map(esc).join(', ')+'. '+(own?'<button class="btn" type="button" id="osAddOrph">Přidat je do seznamu</button>':'')+'</p>':'';
   sec.querySelector('#osCount').textContent='V seznamu je '+l.length+' položek.'}
-function refreshAll(){if(document.activeElement!==$('fParty'))fillSelect();if(!editId)render()}
+function refreshAll(){if(document.activeElement!==$('fParty'))fillSelect();if(!editId)render();const a=document.activeElement;if(!(a&&a.matches&&a.matches('select[data-pty]')))enhanceRows(true)}
 async function onClick(ev){const t=ev.target;
   if(t.closest('#osAdd')){const n=$('osNewN').value.trim();if(!n){$('osNewN').focus();return}if(current().some(x=>x.name.toLowerCase()===n.toLowerCase())){toast('Tato položka už v seznamu je');return}await addPerson(n,$('osNewK').value,$('osNewP').value.trim());$('osNewN').value='';$('osNewP').value='';toast('Přidáno');refreshAll();return}
   const ed=t.closest('[data-os-edit]');if(ed){editId=ed.dataset.osEdit;render();const i=$('osN');if(i)i.focus();return}
@@ -58,7 +58,7 @@ async function onClick(ev){const t=ev.target;
   if(t.closest('#osAddOrph')){const l=current();const known=new Set(l.map(x=>x.name));Object.keys(counts()).filter(n=>!known.has(n)).forEach(n=>l.push({id:uid(),name:n,kind:SUBJ.test(n)?'subjekt':'osoba',note:''}));await save(l);toast('Doplněno');refreshAll()}}
 function initTab(){const nav=$('mainTabs'),extra=$('extraTabs');if(!nav||!extra||$('tabPeople'))return;
   const st=document.createElement('style');
-  st.textContent='#tabPeople table{width:100%;border-collapse:collapse}#tabPeople th,#tabPeople td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}#tabPeople td.n,#tabPeople th.n{text-align:right}#tabPeople td input,#tabPeople td select{width:100%;box-sizing:border-box}#tabPeople .act{white-space:nowrap;text-align:right}.os-add{display:grid;grid-template-columns:2fr 1fr 2fr auto;gap:8px;align-items:end;margin:10px 0 16px}.os-add>*{grid-column:auto!important;min-width:0}@media(max-width:640px){.os-add{grid-template-columns:1fr}}#rows td.pty{white-space:nowrap}';
+  st.textContent='#tabPeople table{width:100%;border-collapse:collapse}#tabPeople th,#tabPeople td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}#tabPeople td.n,#tabPeople th.n{text-align:right}#tabPeople td input,#tabPeople td select{width:100%;box-sizing:border-box}#tabPeople .act{white-space:nowrap;text-align:right}.os-add{display:grid;grid-template-columns:2fr 1fr 2fr auto;gap:8px;align-items:end;margin:10px 0 16px}.os-add>*{grid-column:auto!important;min-width:0}@media(max-width:640px){.os-add{grid-template-columns:1fr}}#rows td.pty{white-space:nowrap}.pty-sel{font:inherit;color:inherit;background:transparent;border:1px solid transparent;border-radius:6px;padding:3px 2px;max-width:190px;cursor:pointer}.pty-sel:hover,.pty-sel:focus{border-color:var(--line);background:#fff}';
   document.head.appendChild(st);
   btn=document.createElement('button');btn.type='button';btn.setAttribute('role','tab');btn.dataset.t='people';btn.setAttribute('aria-selected','false');btn.textContent='Osoby a subjekty';nav.appendChild(btn);
   sec=document.createElement('section');sec.id='tabPeople';sec.className='panel xt';sec.hidden=true;
@@ -70,7 +70,31 @@ function initTab(){const nav=$('mainTabs'),extra=$('extraTabs');if(!nav||!extra|
   const otherIds=['tabLaws','tabTax','tabAssets','tabReg','tabCheck','tabDebts','tabForms'];
   btn.addEventListener('click',()=>{document.body.dataset.tab='people';nav.querySelectorAll('button').forEach(x=>x.setAttribute('aria-selected',x===btn?'true':'false'));otherIds.forEach(id=>{const el=$(id);if(el)el.hidden=true});sec.hidden=false;editId=null;render()});
   nav.addEventListener('click',ev=>{const t=ev.target.closest('button');if(t&&t!==btn){sec.hidden=true;btn.setAttribute('aria-selected','false')}});}
-function start(){initTab();initSelect();ensureSeed();refreshAll()}
+
+/* přímá změna v seznamu zápisů */
+function optionsHtml(cur){const l=current().sort(cmp);const os=l.filter(x=>x.kind!=='subjekt'),sb=l.filter(x=>x.kind==='subjekt');
+  let h='<option value="">—</option>';
+  if(os.length)h+='<optgroup label="Osoby">'+os.map(x=>'<option'+(x.name===cur?' selected':'')+'>'+esc(x.name)+'</option>').join('')+'</optgroup>';
+  if(sb.length)h+='<optgroup label="Subjekty">'+sb.map(x=>'<option'+(x.name===cur?' selected':'')+'>'+esc(x.name)+'</option>').join('')+'</optgroup>';
+  if(cur&&!l.some(x=>x.name===cur))h+='<option value="'+esc(cur)+'" selected>'+esc(cur)+' (není v seznamu)</option>';
+  h+='<option value="__new">+ Přidat novou…</option>';return h}
+let rowsBusy=false;
+function enhanceRows(force){const tb=$('rows');if(!tb||!isOwner()||rowsBusy)return;
+  tb.querySelectorAll('tr').forEach(tr=>{const td=tr.querySelector('td.pty');const ed=tr.querySelector('[data-edit]');if(!td||!ed)return;if(td.dataset.pk&&!force)return;
+    const e=(PK().entries||[]).find(x=>x.id===ed.dataset.edit);if(!e)return;td.dataset.pk='1';
+    td.innerHTML='<select class="pty-sel" data-pty="'+esc(e.id)+'" aria-label="Přijato od / Vyplaceno komu">'+optionsHtml(e.party||'')+'</select>'})}
+async function onRowChange(ev){const s=ev.target.closest('select[data-pty]');if(!s)return;const e=(PK().entries||[]).find(x=>x.id===s.dataset.pty);if(!e)return;
+  let val=s.value;
+  if(val==='__new'){const n=window.prompt('Jméno osoby nebo název subjektu:');if(!n||!n.trim()){s.innerHTML=optionsHtml(e.party||'');return}const p=await addPerson(n,null,'');val=p?p.name:''}
+  if(val===(e.party||''))return;s.disabled=true;rowsBusy=true;
+  try{const n=Object.assign({},e);if(val)n.party=val;else delete n.party;await PK().updateEntry(n);toast(val?'Uloženo: '+val:'Údaj odebrán')}
+  catch(x){console.error(x);toast('Uložení se nepovedlo')}
+  rowsBusy=false;s.disabled=false;setTimeout(()=>enhanceRows(true),300)}
+function initRows(){const tb=$('rows');if(!tb||tb.dataset.pkObs)return;tb.dataset.pkObs='1';
+  new MutationObserver(()=>enhanceRows()).observe(tb,{childList:true});
+  tb.addEventListener('change',ev=>{onRowChange(ev).catch(e=>console.error(e))});enhanceRows()}
+
+function start(){initTab();initSelect();initRows();ensureSeed();refreshAll()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
-setInterval(()=>{if(!$('tabPeople'))initTab();initSelect();ensureSeed();refreshAll()},4000);
+setInterval(()=>{if(!$('tabPeople'))initTab();initSelect();initRows();ensureSeed();refreshAll()},4000);
 })();
