@@ -82,7 +82,7 @@ function receipt(e,s,first){
 }
 function docDef(list){
   const s=window.PK.settings||{};
-  return {pageSize:'A5',pageOrientation:'landscape',pageMargins:[30,22,30,18],defaultStyle:{fontSize:10},
+  return {pageSize:'A4',pageOrientation:'portrait',pageMargins:[30,40,30,40],defaultStyle:{fontSize:11},
     info:{title:list.length===1?'Pokladní doklad '+(list[0].doc||''):'Pokladní doklady'},
     content:list.flatMap((e,i)=>receipt(e,s,i===0))};
 }
