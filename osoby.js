@@ -94,7 +94,24 @@ function initRows(){const tb=$('rows');if(!tb||tb.dataset.pkObs)return;tb.datase
   new MutationObserver(()=>enhanceRows()).observe(tb,{childList:true});
   tb.addEventListener('change',ev=>{onRowChange(ev).catch(e=>console.error(e))});enhanceRows()}
 
-function start(){initTab();initSelect();initRows();ensureSeed();refreshAll()}
+
+/* hledání v zápisech */
+const norm=s=>String(s==null?'':s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+let searchQ='';
+function hay(e){const P=PK();return norm([e.text,e.doc,e.party,e.cat,e.supplier&&e.supplier.name,e.supplier&&e.supplier.ico,P.czDate?P.czDate(e.date):e.date,e.date,e.amount,P.money?P.money(e.amount):'',(e.files||[]).map(f=>f&&f.name).join(' ')].join(' '))}
+function applySearch(){const tb=$('rows');if(!tb)return;const terms=norm(searchQ).split(/\s+/).filter(Boolean);let n=0,tot=0,inc=0,out=0;
+  tb.querySelectorAll('tr').forEach(tr=>{const b=tr.querySelector('[data-edit],[data-rcpt],[data-pty]');if(!b)return;const id=b.dataset.edit||b.dataset.rcpt||b.dataset.pty;const e=(PK().entries||[]).find(x=>x.id===id);if(!e)return;tot++;
+    const ok=!terms.length||terms.every(t=>hay(e).includes(t));tr.style.display=ok?'':'none';if(ok){n++;if(e.type==='in')inc+=e.amount;else out+=e.amount}});
+  const info=$('pkSearchInfo');if(info){const m=PK().money||(x=>x);info.textContent=terms.length?('Nalezeno '+n+' z '+tot+' · příjmy '+m(inc)+' · výdaje '+m(out)):''}}
+function initSearch(){if($('pkSearch'))return;const cf=$('catFilter');if(!cf)return;const box=cf.closest('.f')||cf.parentElement;
+  const f=document.createElement('div');f.className='f';f.style.minWidth='200px';
+  f.innerHTML='<label for="pkSearch">Hledat</label><input id="pkSearch" type="search" placeholder="např. makro, Míčka, 5000…" autocomplete="off"><div id="pkSearchInfo" class="note" style="margin:4px 0 0;font-size:12px"></div>';
+  box.after(f);const inp=$('pkSearch');let tm=null;
+  inp.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>{searchQ=inp.value;applySearch()},150)});
+  inp.addEventListener('keydown',ev=>{if(ev.key==='Escape'){inp.value='';searchQ='';applySearch()}});
+  const tb=$('rows');if(tb)new MutationObserver(()=>{if(searchQ)applySearch()}).observe(tb,{childList:true})}
+
+function start(){initTab();initSelect();initRows();initSearch();ensureSeed();refreshAll()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
-setInterval(()=>{if(!$('tabPeople'))initTab();initSelect();initRows();ensureSeed();refreshAll()},4000);
+setInterval(()=>{if(!$('tabPeople'))initTab();initSelect();initRows();initSearch();ensureSeed();refreshAll()},4000);
 })();
