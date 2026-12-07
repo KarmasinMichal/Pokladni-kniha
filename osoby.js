@@ -111,7 +111,23 @@ function initSearch(){if($('pkSearch'))return;const cf=$('catFilter');if(!cf)ret
   inp.addEventListener('keydown',ev=>{if(ev.key==='Escape'){inp.value='';searchQ='';applySearch()}});
   const tb=$('rows');if(tb)new MutationObserver(()=>{if(searchQ)applySearch()}).observe(tb,{childList:true})}
 
-function start(){initTab();initSelect();initRows();initSearch();ensureSeed();refreshAll()}
+
+/* formulář Nový zápis jako rozbalovací lišta */
+function setFormOpen(open){const h=$('formTitle');if(!h)return;const s=h.parentElement;s.classList.toggle('pk-col',!open);h.setAttribute('aria-expanded',open?'true':'false');try{localStorage.setItem('pkFormOpen',open?'1':'0')}catch(e){}}
+function initFold(){const h=$('formTitle');if(!h||h.dataset.pkFold)return;h.dataset.pkFold='1';
+  const st=document.createElement('style');
+  st.textContent='.pk-col>:not(#formTitle){display:none!important}#formTitle{cursor:pointer;user-select:none;display:flex;align-items:center;gap:8px}#formTitle::after{content:"▾";font-size:.8em;color:var(--muted);transition:transform .15s}.pk-col #formTitle::after{transform:rotate(-90deg)}.pk-col #formTitle{margin-bottom:0}';
+  document.head.appendChild(st);
+  h.setAttribute('role','button');h.setAttribute('tabindex','0');h.title='Kliknutím rozbalíte nebo sbalíte';
+  let open=false;try{open=localStorage.getItem('pkFormOpen')==='1'}catch(e){}
+  setFormOpen(open);
+  const tog=()=>setFormOpen(h.parentElement.classList.contains('pk-col'));
+  h.addEventListener('click',tog);
+  h.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();tog()}});
+  document.addEventListener('click',ev=>{if(ev.target.closest('[data-edit]'))setTimeout(()=>{setFormOpen(true);h.scrollIntoView({behavior:'smooth',block:'start'})},50)},true);
+  new MutationObserver(()=>{if(!/^Nový zápis/.test(h.textContent.trim()))setFormOpen(true)}).observe(h,{childList:true,characterData:true,subtree:true})}
+
+function start(){initTab();initSelect();initRows();initSearch();initFold();ensureSeed();refreshAll()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 setInterval(()=>{if(!$('tabPeople'))initTab();initSelect();initRows();initSearch();ensureSeed();refreshAll()},4000);
 })();
