@@ -125,7 +125,36 @@ function initFold(){const h=$('formTitle');if(!h||h.dataset.pkFold)return;h.data
   document.addEventListener('click',ev=>{if(ev.target.closest('[data-edit]'))setTimeout(()=>{setFormOpen(true);h.scrollIntoView({behavior:'smooth',block:'start'})},50)},true);
   new MutationObserver(()=>{if(!/^Nový zápis/.test(h.textContent.trim()))setFormOpen(true)}).observe(h,{childList:true,characterData:true,subtree:true})}
 
-function start(){initTab();initSelect();initRows();initSearch();initFold();ensureSeed();refreshAll()}
+
+/* mobilní zobrazení */
+function initMobile(){if($('pkMobileCss'))return;const st=document.createElement('style');st.id='pkMobileCss';
+  st.textContent='@media (max-width:700px){'+
+  '.wrap{padding:10px 10px 40px!important}'+
+  'header.top h1{font-size:26px;margin:0}header.top{gap:6px}'+
+  '#mainTabs{flex-wrap:nowrap!important;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;gap:2px;margin-bottom:8px}#mainTabs::-webkit-scrollbar{display:none}'+
+  '#mainTabs button{flex:0 0 auto;white-space:nowrap;padding:8px 10px!important;font-size:14px}'+
+  '.authbar{display:flex!important;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:8px 10px!important;font-size:13px;margin-bottom:10px!important}.authbar .btn,.authbar button{padding:4px 10px;font-size:13px}'+
+  '.panel{padding:12px!important}'+
+  '.toolbar{display:grid!important;grid-template-columns:1fr 1fr;gap:8px!important;align-items:end}.toolbar>*{min-width:0}.toolbar .tabs{grid-column:1/-1;order:-1}.toolbar .tabs .seg,.toolbar .tabs>div{width:100%}.toolbar .actions{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;margin:0!important}.toolbar .actions button{flex:1 1 auto;padding:8px 6px;font-size:13px}'+
+  '.toolbar>div:first-child{display:contents}'+
+  '.sums{gap:8px!important}.sums>*{padding:8px 10px!important}'+
+  '.pk-search{margin-bottom:10px!important}'+
+  '.tablebox{overflow:visible!important;padding:0!important}'+
+  'table:has(#rows){display:block;min-width:0!important;width:100%}table:has(#rows) thead{display:none}table:has(#rows) tbody{display:block}'+
+  '#rows tr{display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"date doc amt" "text text text" "pty pty bal" "act act act";gap:4px 10px;padding:10px 12px;border-bottom:1px solid var(--line)}'+
+  '#rows td{display:block;padding:0!important;border:0!important;min-width:0!important;text-align:left}'+
+  '#rows td:nth-child(1){grid-area:date;font-weight:600}#rows td:nth-child(2){grid-area:doc;color:var(--muted)}'+
+  '#rows td:nth-child(3){grid-area:text}#rows td:nth-child(4){grid-area:pty}'+
+  '#rows td:nth-child(5),#rows td:nth-child(6){grid-area:amt;text-align:right;font-weight:600;white-space:nowrap}'+
+  '#rows td:nth-child(7){grid-area:bal;text-align:right;color:var(--muted);font-size:12px;white-space:nowrap;align-self:center}#rows td:nth-child(7)::before{content:"zůstatek "}'+
+  '#rows td:nth-child(8){grid-area:act;text-align:right}#rows td:nth-child(8) button{margin-left:12px}'+
+  '#rows td[colspan]{grid-column:1/-1}#rows .pty-sel{max-width:100%;min-width:0}'+
+  '#tabPeople td,#tabPeople th{padding:6px 4px}'+
+  '}';
+  document.head.appendChild(st);
+  const nav=$('mainTabs');if(nav)nav.addEventListener('click',ev=>{const b=ev.target.closest('button');if(b&&b.scrollIntoView)b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'})})}
+
+function start(){initTab();initSelect();initRows();initSearch();initFold();initMobile();ensureSeed();refreshAll()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 setInterval(()=>{if(!$('tabPeople'))initTab();initSelect();initRows();initSearch();ensureSeed();refreshAll()},4000);
 })();
