@@ -1,0 +1,76 @@
+/* Osoby a subjekty – hlavní seznam pro pole Přijato od / Vyplaceno komu (rozbalovací seznam + záložka) */
+(function OSOBY(){
+'use strict';
+const $=id=>document.getElementById(id);
+const PK=()=>window.PK||{};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SUBJ=/SDH|Obec|Chasa|Divadlo|Fara|Lidl|Makro|Anthropic|Tesco|Kaufland|Albert|Penny|Billa|s\.\s?r\.\s?o|a\.\s?s\.|spolek|z\.\s?s\./i;
+const cmp=(a,b)=>a.name.localeCompare(b.name,'cs');
+const isOwner=()=>PK().role==='owner';
+const uid=()=>'o_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function stored(){const s=PK().settings||{};return Array.isArray(s.people)?s.people.map(x=>Object.assign({},x)):null}
+function seedFrom(){const names=new Set();(PK().entries||[]).forEach(e=>{if(e.party)names.add(String(e.party).trim())});const d=(PK().settings||{}).debts;if(Array.isArray(d))d.forEach(x=>{if(x&&x.party)names.add(String(x.party).trim())});return [...names].filter(Boolean).map(n=>({id:uid(),name:n,kind:SUBJ.test(n)?'subjekt':'osoba',note:''})).sort(cmp)}
+const current=()=>stored()||seedFrom();
+const counts=()=>{const c={};(PK().entries||[]).forEach(e=>{if(e.party)c[e.party]=(c[e.party]||0)+1});return c};
+const save=l=>PK().saveSettings({people:l.sort(cmp)});
+function toast(t){const el=$('toast');if(!el)return;el.textContent=t;el.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('on'),2600)}
+let seeding=false;
+async function ensureSeed(){const s=PK().settings;if(!s||Array.isArray(s.people)||!isOwner()||seeding||!(PK().entries||[]).length)return;seeding=true;try{await save(seedFrom())}catch(e){console.error(e)}seeding=false;refreshAll()}
+/* rozbalovací seznam ve formuláři */
+function fillSelect(keep){const sel=$('fParty');if(!sel||sel.tagName!=='SELECT')return;const cur=keep!==undefined?keep:(sel.value==='__new'?(sel.dataset.prev||''):sel.value);const l=current().sort(cmp);
+  const os=l.filter(x=>x.kind!=='subjekt'),sb=l.filter(x=>x.kind==='subjekt');
+  let h='<option value="">— vyberte —</option>';
+  if(os.length)h+='<optgroup label="Osoby">'+os.map(x=>'<option>'+esc(x.name)+'</option>').join('')+'</optgroup>';
+  if(sb.length)h+='<optgroup label="Subjekty">'+sb.map(x=>'<option>'+esc(x.name)+'</option>').join('')+'</optgroup>';
+  if(cur&&!l.some(x=>x.name===cur))h+='<option value="'+esc(cur)+'">'+esc(cur)+' (není v seznamu)</option>';
+  if(isOwner())h+='<option value="__new">+ Přidat novou osobu nebo subjekt…</option>';
+  sel.innerHTML=h;sel.value=cur||'';sel.dataset.prev=sel.value}
+window.pkSetParty=v=>fillSelect(v||'');
+async function addPerson(name,kind,note){name=String(name||'').trim();if(!name)return null;const l=current();const ex=l.find(x=>x.name.toLowerCase()===name.toLowerCase());if(ex)return ex;const p={id:uid(),name,kind:kind||(SUBJ.test(name)?'subjekt':'osoba'),note:note||''};l.push(p);await save(l);return p}
+function initSelect(){const sel=$('fParty');if(!sel||sel.tagName!=='SELECT'||sel.dataset.pk)return;sel.dataset.pk='1';fillSelect('');
+  sel.addEventListener('change',async()=>{if(sel.value!=='__new'){sel.dataset.prev=sel.value;return}
+    const n=window.prompt('Jméno osoby nebo název subjektu:');
+    if(n&&n.trim()){try{const p=await addPerson(n,null,'');fillSelect(p?p.name:'');toast('Přidáno do seznamu Osoby a subjekty')}catch(e){console.error(e);fillSelect(sel.dataset.prev||'')}}else fillSelect(sel.dataset.prev||'')})}
+/* záložka */
+let sec=null,btn=null,editId=null;
+function render(){if(!sec||sec.hidden)return;const own=isOwner(),l=current().sort(cmp),c=counts();
+  const known=new Set(l.map(x=>x.name));const orphan=Object.keys(c).filter(n=>!known.has(n));
+  const row=x=>{if(own&&editId===x.id)return '<tr><td><input id="osN" value="'+esc(x.name)+'"></td><td><select id="osK"><option value="osoba"'+(x.kind!=='subjekt'?' selected':'')+'>Osoba</option><option value="subjekt"'+(x.kind==='subjekt'?' selected':'')+'>Subjekt</option></select></td><td><input id="osP" value="'+esc(x.note||'')+'"></td><td class="n">'+(c[x.name]||0)+'</td><td class="act"><button class="btn primary" type="button" data-os-save="'+x.id+'">Uložit</button> <button class="btn" type="button" data-os-cancel="1">Zrušit</button></td></tr>';
+    return '<tr><td><b>'+esc(x.name)+'</b></td><td>'+(x.kind==='subjekt'?'Subjekt':'Osoba')+'</td><td>'+esc(x.note||'')+'</td><td class="n">'+(c[x.name]||0)+'</td><td class="act owner-only"><button type="button" data-os-edit="'+x.id+'">Upravit</button><button type="button" class="del" data-os-del="'+x.id+'">Smazat</button></td></tr>'};
+  sec.querySelector('#osBody').innerHTML=l.length?l.map(row).join(''):'<tr><td colspan="5" class="empty">Seznam je prázdný.</td></tr>';
+  sec.querySelector('#osOrph').innerHTML=orphan.length?'<p class="note">V zápisech jsou i jména, která v seznamu nejsou: '+orphan.map(esc).join(', ')+'. '+(own?'<button class="btn" type="button" id="osAddOrph">Přidat je do seznamu</button>':'')+'</p>':'';
+  sec.querySelector('#osCount').textContent='V seznamu je '+l.length+' položek.'}
+function refreshAll(){if(document.activeElement!==$('fParty'))fillSelect();if(!editId)render()}
+async function onClick(ev){const t=ev.target;
+  if(t.closest('#osAdd')){const n=$('osNewN').value.trim();if(!n){$('osNewN').focus();return}if(current().some(x=>x.name.toLowerCase()===n.toLowerCase())){toast('Tato položka už v seznamu je');return}await addPerson(n,$('osNewK').value,$('osNewP').value.trim());$('osNewN').value='';$('osNewP').value='';toast('Přidáno');refreshAll();return}
+  const ed=t.closest('[data-os-edit]');if(ed){editId=ed.dataset.osEdit;render();const i=$('osN');if(i)i.focus();return}
+  if(t.closest('[data-os-cancel]')){editId=null;render();return}
+  const sv=t.closest('[data-os-save]');if(sv){const l=current();const p=l.find(x=>x.id===sv.dataset.osSave);if(!p)return;const nn=$('osN').value.trim();if(!nn){$('osN').focus();return}
+    if(nn!==p.name&&l.some(x=>x!==p&&x.name.toLowerCase()===nn.toLowerCase())){toast('Takové jméno už v seznamu je');return}
+    const old=p.name;p.name=nn;p.kind=$('osK').value;p.note=$('osP').value.trim();sv.disabled=true;sv.textContent='Ukládám…';
+    await save(l);let n=0;
+    if(old!==nn){for(const e of (PK().entries||[]).filter(e=>e.party===old)){await PK().updateEntry(Object.assign({},e,{party:nn}));n++}}
+    editId=null;toast(n?'Uloženo – jméno změněno i v '+n+' zápisech':'Uloženo');refreshAll();return}
+  const dl=t.closest('[data-os-del]');if(dl){const l=current();const p=l.find(x=>x.id===dl.dataset.osDel);if(!p)return;const used=counts()[p.name]||0;
+    if(used){toast('Nelze smazat – použito v '+used+' zápisech. Můžete ji jen přejmenovat.');return}
+    if(dl.dataset.sure!=='1'){dl.dataset.sure='1';dl.textContent='Opravdu smazat?';setTimeout(()=>{dl.dataset.sure='';dl.textContent='Smazat'},4000);return}
+    await save(l.filter(x=>x!==p));toast('Smazáno');refreshAll();return}
+  if(t.closest('#osAddOrph')){const l=current();const known=new Set(l.map(x=>x.name));Object.keys(counts()).filter(n=>!known.has(n)).forEach(n=>l.push({id:uid(),name:n,kind:SUBJ.test(n)?'subjekt':'osoba',note:''}));await save(l);toast('Doplněno');refreshAll()}}
+function initTab(){const nav=$('mainTabs'),extra=$('extraTabs');if(!nav||!extra||$('tabPeople'))return;
+  const st=document.createElement('style');
+  st.textContent='#tabPeople table{width:100%;border-collapse:collapse}#tabPeople th,#tabPeople td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}#tabPeople td.n,#tabPeople th.n{text-align:right}#tabPeople td input,#tabPeople td select{width:100%;box-sizing:border-box}#tabPeople .act{white-space:nowrap;text-align:right}.os-add{display:grid;grid-template-columns:2fr 1fr 2fr auto;gap:8px;align-items:end;margin:10px 0 16px}@media(max-width:640px){.os-add{grid-template-columns:1fr}}#rows td.pty{white-space:nowrap}';
+  document.head.appendChild(st);
+  btn=document.createElement('button');btn.type='button';btn.setAttribute('role','tab');btn.dataset.t='people';btn.setAttribute('aria-selected','false');btn.textContent='Osoby a subjekty';nav.appendChild(btn);
+  sec=document.createElement('section');sec.id='tabPeople';sec.className='panel xt';sec.hidden=true;
+  sec.innerHTML='<h2>Osoby a subjekty</h2><p class="note" style="margin-top:0">Hlavní seznam pro pole „Přijato od“ a „Vyplaceno komu“ v pokladní knize. Změna jména se propíše do všech zápisů. Položku použitou v zápisech nelze smazat. <span id="osCount"></span></p>'+
+    '<div class="os-add owner-only"><div class="f"><label for="osNewN">Jméno / název</label><input id="osNewN" placeholder="např. Jan Novák nebo Obec Vlkov"></div><div class="f"><label for="osNewK">Typ</label><select id="osNewK"><option value="osoba">Osoba</option><option value="subjekt">Subjekt</option></select></div><div class="f"><label for="osNewP">Poznámka</label><input id="osNewP" placeholder="nepovinné (funkce, IČO…)"></div><button class="btn primary" type="button" id="osAdd">Přidat</button></div>'+
+    '<div style="overflow-x:auto"><table><thead><tr><th>Jméno / název</th><th>Typ</th><th>Poznámka</th><th class="n">Zápisů</th><th class="owner-only"></th></tr></thead><tbody id="osBody"></tbody></table></div><div id="osOrph"></div>';
+  extra.appendChild(sec);
+  sec.addEventListener('click',ev=>{onClick(ev).catch(e=>{console.error(e);toast('Uložení se nepovedlo');render()})});
+  const otherIds=['tabLaws','tabTax','tabAssets','tabReg','tabCheck','tabDebts','tabForms'];
+  btn.addEventListener('click',()=>{document.body.dataset.tab='people';nav.querySelectorAll('button').forEach(x=>x.setAttribute('aria-selected',x===btn?'true':'false'));otherIds.forEach(id=>{const el=$(id);if(el)el.hidden=true});sec.hidden=false;editId=null;render()});
+  nav.addEventListener('click',ev=>{const t=ev.target.closest('button');if(t&&t!==btn){sec.hidden=true;btn.setAttribute('aria-selected','false')}});}
+function start(){initTab();initSelect();ensureSeed();refreshAll()}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+setInterval(()=>{if(!$('tabPeople'))initTab();initSelect();ensureSeed();refreshAll()},4000);
+})();
