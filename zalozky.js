@@ -326,7 +326,8 @@ const CHECKS=[
  ['alergeny','U jídla na akcích je písemně a viditelně uveden seznam alergenů a ceník.'],
  ['alkohol18','Na místě prodeje visí nápis o zákazu prodeje alkoholu osobám mladším 18 let (písmo min. 2 cm) a mladistvým se nenalévá.'],
  ['esm','Údaje v evidenci skutečných majitelů (esm.justice.cz) odpovídají aktuálnímu výboru.'],
- ['osa','Akce s hudbou jsou nahlášené OSA.']];
+ ['osa','Akce s hudbou jsou nahlášené OSA.'],
+ ['paragon','Tržby klubovny do hranice drobné vedlejší činnosti se do EET neevidují – stačí je zapisovat do pokladní knihy s dokladem o tržbě. Na požádání zákazníka (i nečlena) vydáme doklad o zakoupení: paragon z bloku s datem, zbožím, cenou, názvem a IČO sboru (§ 16 zákona č. 634/1992 Sb., o ochraně spotřebitele). Blok paragonů je u výčepu.']];
 function renderCheck(){
   const el=$('tabCheck'); const ys=years(); if(!chkYear||!ys.includes(chkYear))chkYear=ys.includes('2026')?'2026':ys[0];
   const all=[...PK.entries].sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.created||0)-(b.created||0));
