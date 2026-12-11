@@ -252,5 +252,33 @@ function kasInit(){
   new MutationObserver(markKas).observe(rows,{childList:true});
   markKas();return true;
 }
-let n=0;const iv=setInterval(()=>{const a=addDocs(),e=addEetTab(),k=kasInit();eetUpdate();markKas();if((a&&e&&k&&eetStat())||++n>40)clearInterval(iv)},500);
+/* ---------- rámeček Výsledek hospodaření (příjmy − výdaje za zobrazené období) ---------- */
+const numOf=el=>{if(!el)return null;const t=el.textContent.replace(/\s|\u00a0/g,'').replace('Kč','').replace(',','.');const v=parseFloat(t);return isNaN(v)?null:v};
+const shown=el=>{const b=el&&el.closest('.sum');return !!(b&&!b.hidden&&getComputedStyle(b).display!=='none')};
+function updRes(){
+  const box=document.getElementById('sResBox');if(!box||!window.PK||!window.PK.money)return;
+  const iEl=document.getElementById('sIn'),oEl=document.getElementById('sOut');
+  const ok=shown(iEl)&&shown(oEl);
+  if(box.hidden!==!ok)box.hidden=!ok;
+  if(!ok)return;
+  const r=Math.round(((numOf(iEl)||0)-(numOf(oEl)||0))*100)/100;
+  const txt=(r>0?'+':'')+window.PK.money(r), sub=r>0?'v plusu':r<0?'v mínusu':'vyrovnané', col=r>0?'var(--inc)':r<0?'var(--exp)':'inherit';
+  const v=document.getElementById('sRes'),s2=document.getElementById('sResSub');
+  if(v.textContent!==txt)v.textContent=txt;
+  if(v.style.color!==col)v.style.color=col;
+  if(s2.textContent!==sub)s2.textContent=sub;
+}
+function resInit(){
+  const end=document.getElementById('sEnd');if(!end)return false;
+  if(document.getElementById('sResBox'))return true;
+  const sums=end.closest('.sums');
+  const box=document.createElement('div');box.className='sum';box.id='sResBox';
+  box.title='Příjmy minus výdaje za zobrazené období';
+  box.innerHTML='<div class="lbl">Výsledek hospodaření</div><div class="v" id="sRes"></div><div class="lbl" id="sResSub" style="margin-top:2px"></div>';
+  sums.appendChild(box);
+  ['sIn','sOut'].forEach(id=>{const el=document.getElementById(id);if(el)new MutationObserver(updRes).observe(el,{childList:true,characterData:true,subtree:true})});
+  new MutationObserver(updRes).observe(sums,{attributes:true,subtree:true,attributeFilter:['hidden','class','style']});
+  updRes();return true;
+}
+let n=0;const iv=setInterval(()=>{const a=addDocs(),e=addEetTab(),k=kasInit(),r=resInit();eetUpdate();markKas();updRes();if((a&&e&&k&&r&&eetStat())||++n>40)clearInterval(iv)},500);
 })();
