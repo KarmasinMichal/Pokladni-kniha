@@ -1,11 +1,11 @@
-/* Podklady SH ČMS – sekce v záložce Dokumenty. Zobrazit = text přímo v aplikaci, Stáhnout originál = soubor ze složky podklady/ */
+/* Podklady SH ČMS – sekce v záložce Dokumenty a samostatná záložka EET. Zobrazit = text přímo v aplikaci, Stáhnout originál = soubor ze složky podklady/ */
 (function(){
 const ul=a=>'<ul>'+a.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
 const ol=a=>'<ol>'+a.map(x=>'<li>'+x+'</li>').join('')+'</ol>';
 const tb=(h,rows)=>'<div class="dk-tw"><table class="dk-t"><thead><tr>'+h.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
 
 const D=[
-{id:'eetsum',title:'Shrnutí: EET 2027 a náš sbor',desc:'Co se od 1. 1. 2027 eviduje a co ne, jak je na tom SDH Vlkov a co sledovat. Shrnutí z metodiky SH ČMS a odpovědi Finanční správy.',file:null,html:
+{id:'eetsum',tab:'eet',title:'Shrnutí: EET 2027 a náš sbor',desc:'Co se od 1. 1. 2027 eviduje a co ne, jak je na tom SDH Vlkov a co sledovat. Shrnutí z metodiky SH ČMS a odpovědi Finanční správy.',file:null,html:
 '<h3>Hlavní body</h3>'+ul([
 '<b>Zákon č. 180/2026 Sb.</b>, o evidenci tržeb, platí od <b>1. 1. 2027</b> pro všechny obory najednou. Týká se i spolků, ale jen tržeb z <b>podnikání</b>.',
 '<b>Nikdy se neevidují</b> příjmy z hlavní činnosti: členské příspěvky (i placené kartou), dary, dotace, startovné, veřejné sbírky.',
@@ -34,7 +34,7 @@ const D=[
 ul(['Stačí státní aplikace zdarma v mobilu nebo tabletu, pokladna není nutná.','Účtenka se tiskne jen na přání zákazníka.'])+
 '<p class="note">Shrnutí sestaveno 11. 12. 2026 z Metodiky SH ČMS (6. 11. 2026) a odpovědi GFŘ. Před rozhodnutím ověřit aktuální stav na eet.gov.cz.</p>'},
 
-{id:'eetmet',title:'Metodika SH ČMS pro EET 2027',desc:'Kdy sbor od 1. 1. 2027 eviduje tržby a kdy ne: hlavní a vedlejší činnost, drobná činnost, přehled příjmů (ekonomický úsek SH ČMS, 6. 11. 2026).',file:'Metodika SH ČMS pro EET _2027.pdf',html:
+{id:'eetmet',tab:'eet',title:'Metodika SH ČMS pro EET 2027',desc:'Kdy sbor od 1. 1. 2027 eviduje tržby a kdy ne: hlavní a vedlejší činnost, drobná činnost, přehled příjmů (ekonomický úsek SH ČMS, 6. 11. 2026).',file:'Metodika SH ČMS pro EET _2027.pdf',html:
 '<p>Nová podoba elektronické evidence tržeb (EET 2.0) nabývá účinnosti 1. ledna 2027. Pro neziskové organizace platí:</p>'+ul([
 'EET se vztahuje i na podnikající neziskové subjekty (veřejně prospěšné poplatníky), patří sem i pobočné spolky SH ČMS – SDH, OSH, KSH.',
 'Tyto subjekty nikdy neevidují příjmy z hlavní (nepodnikatelské) činnosti – členské příspěvky, dary, dotace, výnosy z veřejných sbírek.',
@@ -86,7 +86,7 @@ ul(['Stačí státní aplikace zdarma v mobilu nebo tabletu, pokladna není nutn
 ])+
 '<p class="note">Zákon č. 180/2026 Sb. ze dne 9. září 2026, účinnost od 1. 1. 2027. Vydal ekonomický úsek SH ČMS, Praha 6. 11. 2026.</p>'},
 
-{id:'eetfu',title:'EET 2027 – odpověď Finanční správy',desc:'Občerstvení pro účastníky vlastních akcí v rámci hlavní činnosti se neeviduje; hranice drobné činnosti nebude nižší než 300 000 Kč ročně (GFŘ, listopad 2026).',file:'EET 2027 - 2 část - Odpověď na dotaz FÚ.pdf',html:
+{id:'eetfu',tab:'eet',title:'EET 2027 – odpověď Finanční správy',desc:'Občerstvení pro účastníky vlastních akcí v rámci hlavní činnosti se neeviduje; hranice drobné činnosti nebude nižší než 300 000 Kč ročně (GFŘ, listopad 2026).',file:'EET 2027 - 2 část - Odpověď na dotaz FÚ.pdf',html:
 '<p>Finanční správa vydá metodiku pro EET 2.0 s parametry pro posuzování drobné vedlejší podnikatelské činnosti. Hranice nebude nižší než u EET 1.0, tj. <b>max. 300 000 Kč příjmů z této činnosti ročně</b>.</p>'+
 '<h3>Dotaz</h3><p>Spolek při pořádání sportovních, kulturních a mládežnických akcí (hlavní činnost podle stanov) poskytuje občerstvení kvůli zajištění stravy pro účastníky (závodníci, rozhodčí i diváci). Musí tyto příjmy evidovat v EET?</p>'+
 '<h3>Odpověď Generálního finančního ředitelství</h3>'+ul([
@@ -163,23 +163,77 @@ ul(['Stačí státní aplikace zdarma v mobilu nebo tabletu, pokladna není nutn
 ];
 
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function add(){
+const item=d=>'<div class="dk-item panel" style="margin:0"><h3>'+esc(d.title)+'</h3><p>'+esc(d.desc)+'</p><div class="actions" style="margin:0"><button class="btn primary" type="button" data-pkshow="'+d.id+'">Zobrazit</button>'+
+  (d.file?'<a class="btn" href="podklady/'+encodeURIComponent(d.file)+'" download="'+esc(d.file)+'">Stáhnout originál</a>':'')+
+  '</div><div class="dk-doc" id="pkv-'+d.id+'" hidden></div></div>';
+function toggle(ev){
+  const b=ev.target.closest('[data-pkshow]');if(!b)return;
+  const d=D.find(x=>x.id===b.dataset.pkshow), v=document.getElementById('pkv-'+d.id);
+  if(v.hidden){v.innerHTML=d.html;v.hidden=false;b.textContent='Skrýt'}else{v.hidden=true;b.textContent='Zobrazit'}
+}
+
+/* ---------- sekce Podklady SH ČMS v záložce Dokumenty ---------- */
+function addDocs(){
   const sec=document.getElementById('tabDocs');
   if(!sec)return false;
   if(document.getElementById('dkPodklady'))return true;
   const w=document.createElement('div');
   w.id='dkPodklady';w.style.marginTop='22px';
-  w.innerHTML='<h2>Podklady SH ČMS</h2><p class="note" style="margin-top:0">Metodiky a informace od SH ČMS a úřadů. Zobrazit otevře text přímo tady, Stáhnout originál uloží původní soubor.</p><div class="dk-list">'+
-    D.map(d=>'<div class="dk-item panel" style="margin:0"><h3>'+esc(d.title)+'</h3><p>'+esc(d.desc)+'</p><div class="actions" style="margin:0"><button class="btn primary" type="button" data-pkshow="'+d.id+'">Zobrazit</button>'+
-      (d.file?'<a class="btn" href="podklady/'+encodeURIComponent(d.file)+'" download="'+esc(d.file)+'">Stáhnout originál</a>':'')+
-      '</div><div class="dk-doc" id="pkv-'+d.id+'" hidden></div></div>').join('')+'</div>';
-  w.addEventListener('click',ev=>{
-    const b=ev.target.closest('[data-pkshow]');if(!b)return;
-    const d=D.find(x=>x.id===b.dataset.pkshow), v=document.getElementById('pkv-'+d.id);
-    if(v.hidden){v.innerHTML=d.html;v.hidden=false;b.textContent='Skrýt'}else{v.hidden=true;b.textContent='Zobrazit'}
-  });
+  w.innerHTML='<h2>Podklady SH ČMS</h2><p class="note" style="margin-top:0">Metodiky a informace od SH ČMS a úřadů. Zobrazit otevře text přímo tady, Stáhnout originál uloží původní soubor. Podklady k EET jsou v záložce EET.</p><div class="dk-list">'+
+    D.filter(d=>d.tab!=='eet').map(item).join('')+'</div>';
+  w.addEventListener('click',toggle);
   sec.appendChild(w);
   return true;
 }
-let n=0;const iv=setInterval(()=>{if(add()||++n>40)clearInterval(iv)},500);
+
+/* ---------- samostatná záložka EET ---------- */
+const LIMIT=300000;
+function eetStat(){
+  const P=window.PK;if(!P||!P.entries||!P.money)return null;
+  const y=String(new Date().getFullYear());let k=0,a=0;
+  P.entries.forEach(e=>{if(e.type!=='in'||String(e.date||'').slice(0,4)!==y)return;const v=Number(e.amount)||0;if(e.cat==='Tržba klubovna')k+=v;else if(e.cat==='Tržba akce')a+=v;});
+  return {y,k,a,m:P.money};
+}
+function eetUpdate(){
+  const el=document.getElementById('eetStat');if(!el)return;
+  const s=eetStat();if(!s){el.innerHTML='<p class="note">Načítám data pokladní knihy…</p>';return}
+  const pct=Math.min(100,Math.round(s.k/LIMIT*100));
+  const col=pct>=90?'#b3261e':pct>=75?'#b26a00':'#2e7d32';
+  el.innerHTML='<p style="margin:0 0 6px"><b>Tržby klubovny v roce '+s.y+': '+s.m(s.k)+'</b> z orientační hranice drobné činnosti '+s.m(LIMIT)+' ('+pct+' %).</p>'+
+    '<div style="height:10px;border-radius:5px;background:var(--line);overflow:hidden"><div style="height:100%;width:'+pct+'%;background:'+col+'"></div></div>'+
+    '<p class="note" style="margin:6px 0 0">Tržby z akcí v roce '+s.y+': '+s.m(s.a)+' – hlavní činnost, do hranice se nepočítají. Hranici 300 000 Kč avizovala Finanční správa jako minimum; přesnou stanoví metodický pokyn na eet.gov.cz.</p>';
+}
+function addEetTab(){
+  const nav=document.getElementById('mainTabs'), extra=document.getElementById('extraTabs');
+  if(!nav||!extra)return false;
+  if(document.getElementById('tabEet'))return true;
+  const st=document.createElement('style');
+  st.textContent='body.basic #tabEet{display:none!important}';
+  document.head.appendChild(st);
+  const b=document.createElement('button');
+  b.type='button';b.setAttribute('role','tab');b.dataset.t='eet';b.setAttribute('aria-selected','false');b.textContent='EET';
+  nav.appendChild(b);
+  const sum=D.find(d=>d.id==='eetsum');
+  const sec=document.createElement('section');sec.id='tabEet';sec.className='panel xt';sec.hidden=true;
+  sec.innerHTML='<h2>EET 2.0 od 1. 1. 2027</h2><p class="note" style="margin-top:0">Elektronická evidence tržeb a co znamená pro náš sbor. Podle metodiky SH ČMS a odpovědi Finanční správy.</p>'+
+    '<div class="dk-item panel" id="eetStat" style="margin:0 0 14px"></div>'+
+    '<div class="dk-doc" style="border-top:0;padding-top:0;margin-top:0">'+sum.html+'</div>'+
+    '<h2 style="margin-top:22px">Dokumenty k EET</h2><div class="dk-list">'+D.filter(d=>d.tab==='eet'&&d.id!=='eetsum').map(item).join('')+'</div>';
+  sec.addEventListener('click',toggle);
+  extra.appendChild(sec);
+  const otherIds=['tabLaws','tabTax','tabAssets','tabReg','tabCheck','tabDebts','tabForms','tabDocs'];
+  b.addEventListener('click',()=>{
+    document.body.dataset.tab='eet';
+    nav.querySelectorAll('button').forEach(x=>x.setAttribute('aria-selected',x===b?'true':'false'));
+    otherIds.forEach(id=>{const el=document.getElementById(id);if(el)el.hidden=true});
+    sec.hidden=false;eetUpdate();
+  });
+  nav.addEventListener('click',ev=>{
+    const t=ev.target.closest('button');
+    if(t&&t!==b){sec.hidden=true;b.setAttribute('aria-selected','false')}
+  });
+  eetUpdate();
+  return true;
+}
+let n=0;const iv=setInterval(()=>{const a=addDocs(),e=addEetTab();eetUpdate();if((a&&e&&eetStat())||++n>40)clearInterval(iv)},500);
 })();
