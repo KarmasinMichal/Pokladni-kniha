@@ -235,5 +235,22 @@ function addEetTab(){
   eetUpdate();
   return true;
 }
-let n=0;const iv=setInterval(()=>{const a=addDocs(),e=addEetTab();eetUpdate();if((a&&e&&eetStat())||++n>40)clearInterval(iv)},500);
+/* ---------- zvýraznění zápisů doplněných z kasírky (pole kasirka:true) ---------- */
+function markKas(){
+  const P=window.PK;if(!P||!P.entries)return;
+  const ids=new Set(P.entries.filter(e=>e.kasirka).map(e=>e.id));
+  document.querySelectorAll('#rows tr').forEach(tr=>{const b=tr.querySelector('[data-edit],[data-rcpt]');const id=b&&(b.dataset.edit||b.dataset.rcpt);tr.classList.toggle('pk-kas',!!id&&ids.has(id))});
+  const t=document.getElementById('bookTable');
+  if(t&&ids.size&&!document.getElementById('kasLegend')){const l=document.createElement('div');l.id='kasLegend';l.innerHTML='<i></i>Žlutě jsou zápisy doplněné 11. 12. 2026 z dokladů zaplacených z kasírky klubovny (výdaj a k němu příjem z kasírky – stav pokladny se nemění).';const w=t.parentElement;w.parentElement.insertBefore(l,w)}
+}
+function kasInit(){
+  const rows=document.getElementById('rows');if(!rows)return false;
+  if(rows.dataset.kas)return true;rows.dataset.kas='1';
+  const st=document.createElement('style');
+  st.textContent='#rows tr.pk-kas>td{background:#fff3b0!important}#kasLegend{margin:6px 0 8px;font-size:13px;color:var(--muted)}#kasLegend i{display:inline-block;width:12px;height:12px;background:#fff3b0;border:1px solid #e0c95a;border-radius:2px;vertical-align:-1px;margin-right:6px}';
+  document.head.appendChild(st);
+  new MutationObserver(markKas).observe(rows,{childList:true});
+  markKas();return true;
+}
+let n=0;const iv=setInterval(()=>{const a=addDocs(),e=addEetTab(),k=kasInit();eetUpdate();markKas();if((a&&e&&k&&eetStat())||++n>40)clearInterval(iv)},500);
 })();
