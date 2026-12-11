@@ -348,11 +348,11 @@ function renderCheck(){
   // 6 tržba mimo kategorii Tržba
   add('warn','Tržba vedená v jiné kategorii','Text zápisu mluví o tržbě, ale kategorie nepatří mezi zdaňované tržby (Tržba klubovna, Tržba akce, Pivo, Nákupy občerstvení). Tržby z hostinské činnosti a prodeje patří do vedlejší činnosti, kategorie musí sedět.',E.filter(e=>/tržb|trzb/i.test(short(e.text))&&e.type==='in'&&groupOf(e.cat||'')!=='zd'));
   // 7 půjčky / vyrovnání
-  add('warn','Půjčka, vyrovnání nebo převod peněz','Splátky půjček a přesuny peněz nejsou příjmem ani výdajem spolku. Patří do knihy pohledávek a závazků, případně mezi průběžné položky (kategorie Zálohy), a musí k nim být doklad.',E.filter(e=>/půjč|pujc|vyrovn|stará pokladn|staré pokladn|kasírk|kasirk/i.test(e.text)&&e.cat!=='Zálohy'&&!(e.cat==='Tržba'&&/tržb|trzb/i.test(e.text))));
+  add('warn','Půjčka, vyrovnání nebo převod peněz','Splátky půjček a přesuny peněz nejsou příjmem ani výdajem spolku. Patří do knihy pohledávek a závazků, případně mezi průběžné položky (kategorie Zálohy), a musí k nim být doklad.',E.filter(e=>!e.kasirka&&/půjč|pujc|vyrovn|stará pokladn|staré pokladn|kasírk|kasirk/i.test(e.text)&&e.cat!=='Zálohy'&&!(e.cat==='Tržba'&&/tržb|trzb/i.test(e.text))));
   // 8 stručný popis
   add('info','Velmi stručný popis','Z popisu musí být jasné, co se platilo nebo za co se přijalo (např. „Pizza – občerstvení na brigádu 10. 7.“).',E.filter(e=>short(e.text).replace(/ \(…\).*/,'').trim().length<9));
   // 9 pořadí čísel
-  const ord=[];['in','out'].forEach(t=>{let last=0,lastE=null;E.filter(e=>e.type===t).forEach(e=>{const m=/^[PV]-(\d+)\//i.exec(e.doc||'');if(m){const n=+m[1];if(n<last)ord.push(e);last=Math.max(last,n)}})});
+  const ord=[];['in','out'].forEach(t=>{let last=0,lastE=null;E.filter(e=>e.type===t&&!e.kasirka).forEach(e=>{const m=/^[PV]-(\d+)\//i.exec(e.doc||'');if(m){const n=+m[1];if(n<last)ord.push(e);last=Math.max(last,n)}})});
   add('info','Čísla dokladů nejdou podle data','Doklady se číslují vzestupně v pořadí, jak vznikly. Zkontrolujte datum nebo číslo podle papírového dokladu.',ord);
   // 10 záporný zůstatek
   let bal=+PK.settings.opening||0; const neg=[]; all.forEach(e=>{bal+=e.type==='in'?e.amount:-e.amount; if(bal<0&&(e.date||'').startsWith(chkYear))neg.push(e)});
