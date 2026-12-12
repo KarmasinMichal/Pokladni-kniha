@@ -43,8 +43,16 @@ const CHARTS=[
    series:[
      {label:'Tržba klubovna + Tržba akce (příjmy)',color:'#2f7d5b',cats:['Tržba klubovna','Tržba akce'],type:'in'},
      {label:'Pivo + Nákupy občerstvení (výdaje)',color:'#b5483a',cats:['Pivo','Nákupy občerstvení'],type:'out'}],
-   diffLabel:'Rozdíl (tržby − výdaje)',diffText:'tržby pokrývají'}
+   diffLabel:'Rozdíl (tržby − výdaje)',diffText:'tržby pokrývají'},
+  {id:'prijem-vydaj',title:'Celkové příjmy vs. výdaje',
+   desc:'Všechny zápisy v pokladní knize: součet příjmů proti součtu výdajů, po měsících.',
+   series:[
+     {label:'Příjmy celkem',color:'#2f7d5b',cats:null,only:true,type:'in'},
+     {label:'Výdaje celkem',color:'#b5483a',cats:null,only:true,type:'out'}],
+   diffLabel:'Rozdíl (příjmy − výdaje)',diffText:'příjmy pokrývají'}
 ];
+/* Patří zápis do série? cats:null = všechny kategorie (i bez kategorie); only:true = jen zápisy typu série */
+const hit=(e,s)=>(!s.cats||s.cats.includes(e.cat))&&(!s.only||e.type===s.type);
 let cur=null,chart=null,year='all',noKas=false,sel=null;
 
 function pool(){
@@ -66,7 +74,7 @@ function showSel(){
   if(!cur||!box)return;
   if(!sel){box.innerHTML='<p class="note">Kliknutím na sloupec grafu se zde zobrazí doklady za daný měsíc.</p>';return}
   const s=cur.series[sel.s],ym=sel.key.split('-');
-  docsTable(box,{title:s.label+' – '+MONF[+ym[1]-1]+' '+ym[0],rows:pool().filter(e=>e.date.startsWith(sel.key)&&s.cats.includes(e.cat)),empty:'V tomto měsíci nejsou žádné zápisy.'});
+  docsTable(box,{title:s.label+' – '+MONF[+ym[1]-1]+' '+ym[0],rows:pool().filter(e=>e.date.startsWith(sel.key)&&hit(e,s)),empty:'V tomto měsíci nejsou žádné zápisy.'});
 }
 
 async function draw(){
@@ -80,7 +88,7 @@ async function draw(){
   if(sel&&!keys.includes(sel.key))sel=null;
   const vals=cur.series.map(s=>{
     const m={};
-    list.forEach(e=>{if(s.cats.includes(e.cat)){const k=e.date.slice(0,7),a=+e.amount||0;m[k]=(m[k]||0)+(e.type===s.type?a:-a)}});
+    list.forEach(e=>{if(hit(e,s)){const k=e.date.slice(0,7),a=+e.amount||0;m[k]=(m[k]||0)+(e.type===s.type?a:-a)}});
     return keys.map(k=>Math.round((m[k]||0)*100)/100);
   });
   const tot=vals.map(v=>v.reduce((s,x)=>s+x,0));
