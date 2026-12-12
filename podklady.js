@@ -22,8 +22,9 @@ const D=[
 ])+
 '<h3>SDH Vlkov</h3>'+ul([
 'Tržby z akcí (pouť, Dětský den, Masopust, ples, divadlo) – hlavní činnost, mimo EET.',
-'Klubovna – prodej o víkendech, sbor má živnostenský list. Může být posouzena jako podnikání. Roční tržby klubovny v roce 2026 jsou kolem 270 000 Kč, tedy pod avizovanou hranicí 300 000 Kč → s velkou pravděpodobností výjimka pro drobnou činnost.',
-'Hranice je blízko: <b>hlídat roční součet tržeb klubovny</b> a po zveřejnění metodického pokynu GFŘ to znovu posoudit.',
+'Klubovna – prodej o víkendech, sbor má živnostenský list. Může být posouzena jako podnikání. Roční tržby klubovny v roce 2026 jsou přibližně <b>440 750 Kč</b> (271 780 Kč vložených do pokladny a 168 973 Kč zaplacených z kasírky klubovny přímo dodavatelům), tedy <b>nad</b> avizovanou hranicí 300 000 Kč. Pokud se klubovna posoudí jako podnikání a ne jako hlavní činnost, bude se od roku 2027 evidovat.',
+
+'Hranice je překročena: <b>hlídat roční součet tržeb klubovny</b>, zjistit u OSH nebo Finanční správy, zda klubovna spadá pod hlavní činnost, a po zveřejnění metodického pokynu GFŘ znovu posoudit.',
 'V popisu tržeb klubovny uvádět účel (trénink mládeže a mužů, občerstvení diváků, schůze členů) – podporuje to, že jde o hlavní činnost.'
 ])+
 '<h3>Kdyby sbor evidovat musel</h3>'+ol([
@@ -37,10 +38,10 @@ ul(['Stačí státní aplikace zdarma v mobilu nebo tabletu, pokladna není nutn
 {id:'eetprez',tab:'eet',title:'EET 2027 – podklad pro výroční schůzi SDH Vlkov',desc:'Shrnutí EET pro náš sbor, stav pokladny 2026, scénáře pro rok 2027, doporučení a návrh usnesení (PDF, 4 strany, prosinec 2026).',file:'EET 2027 - podklad pro vyrocni schuzi SDH Vlkov.pdf',html:
 '<p>Čtyřstránkový podklad pro výroční schůzi (stav knihy k 11. 12. 2026). Celý dokument, včetně grafů, si stáhněte tlačítkem Stáhnout originál.</p>'+ul([
 'Od 1. 1. 2027 platí nová evidence tržeb, týká se jen tržeb z podnikání. Příspěvky, dary, tržby z akcí a občerstvení na vlastních akcích se neevidují.',
-'Sporná je jen <b>klubovna</b>: v roce 2026 vynesla <b>271 780 Kč</b>, tedy 90,6 % avizované hranice drobné činnosti 300 000 Kč. Rezerva je 28 220 Kč, tj. růst o 10,4 %.',
-'Při stejném provozu zůstaneme pod hranicí, ale těsně. Zdražení nebo víc otevřených víkendů ji může překročit.',
-'Správné zařazení tržeb je zásadní: pouť (98 894 Kč) se vede jako tržba z akce, ne klubovny.',
-'Doporučení: hlídat měsíční součet, při 240 000 Kč v roce 2027 svolat výbor a rozhodnout o přípravě evidence, zjistit u OSH přesná pravidla.'
+'Sporná je jen <b>klubovna</b>: v roce 2026 vynesla přibližně <b>440 750 Kč</b> (271 780 Kč vložených do pokladny a 168 973 Kč zaplacených přímo z kasírky), tedy <b>147 %</b> avizované hranice drobné činnosti 300 000 Kč.',
+'Při stejném provozu hranici překročíme a klubovnu budeme muset evidovat, pokud se neprokáže, že jde o hlavní činnost sboru. I bez srpnových plateb (pouť) bychom byli na 370 200 Kč.',
+'Důležité je správné zařazení tržeb: pouť (98 894 Kč vložených do pokladny) se vede jako tržba z akce, ale část plateb z kasírky v srpnu s ní souvisí.',
+'Doporučení: zjistit u OSH a Finanční správy, zda klubovna spadá pod hlavní činnost, a připravit evidenci (daňová schránka, certifikát, aplikace v mobilu, školení obsluhy).'
 ])+'<p class="note">Shrnutí pro diskusi, ne právní ani daňové poradenství. Hranici stanoví až metodický pokyn Finanční správy.</p>'},
 
 {id:'eetmet',tab:'eet',title:'Metodika SH ČMS pro EET 2027',desc:'Kdy sbor od 1. 1. 2027 eviduje tržby a kdy ne: hlavní a vedlejší činnost, drobná činnost, přehled příjmů (ekonomický úsek SH ČMS, 6. 11. 2026).',file:'Metodika SH ČMS pro EET _2027.pdf',html:
@@ -200,7 +201,7 @@ const LIMIT=300000;
 function eetStat(){
   const P=window.PK;if(!P||!P.entries||!P.money)return null;
   const y=String(new Date().getFullYear());let k=0,a=0;
-  P.entries.forEach(e=>{if(e.type!=='in'||String(e.date||'').slice(0,4)!==y)return;const v=Number(e.amount)||0;if(e.cat==='Tržba klubovna'){if(!e.kasirka)k+=v;}else if(e.cat==='Tržba akce')a+=v;});
+  P.entries.forEach(e=>{if(e.type!=='in'||String(e.date||'').slice(0,4)!==y)return;const v=Number(e.amount)||0;if(e.cat==='Tržba klubovna')k+=v;else if(e.cat==='Tržba akce')a+=v;});
   return {y,k,a,m:P.money};
 }
 function eetUpdate(){
