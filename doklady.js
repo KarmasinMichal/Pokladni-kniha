@@ -9,22 +9,23 @@ const U=['','jedna','dva','tři','čtyři','pět','šest','sedm','osm','devět',
 const T=['','','dvacet','třicet','čtyřicet','padesát','šedesát','sedmdesát','osmdesát','devadesát'];
 const H=['','sto','dvěstě','třista','čtyřista','pětset','šestset','sedmset','osmset','devětset'];
 function grp(n,g){ // g: 'f' = koruny (jedna, dvě), 'm' = tisíce/miliony (jeden, dva)
-  const h=Math.floor(n/100), r=n%100; let s=H[h];
+  const h=Math.floor(n/100), r=n%100; const p=[];
+  if(H[h])p.push(H[h]);
   const unit=x=>x===1?(g==='f'?'jedna':'jeden'):x===2?(g==='f'&&n===2?'dvě':'dva'):U[x];
-  if(r<20)s+=r?unit(r):''; else s+=T[Math.floor(r/10)]+(r%10?unit(r%10):'');
-  return s;
+  if(r<20){if(r)p.push(unit(r));} else {p.push(T[Math.floor(r/10)]);if(r%10)p.push(unit(r%10));}
+  return p.join(' ');
 }
 function slovy(v){
   v=Math.round((+v||0)*100)/100;
   let n=Math.floor(v); const hal=Math.round((v-n)*100);
-  let out='';
-  if(n===0)out='nula';
+  const out=[];
+  if(n===0)out.push('nula');
   const mil=Math.floor(n/1e6)%1000, tis=Math.floor(n/1000)%1000, kor=n%1000;
-  if(mil)out+=(mil===1?'jeden':grp(mil,'m'))+(mil===1?'milion':mil>=2&&mil<=4?'miliony':'milionů');
-  if(tis)out+=(tis===1?'jeden':grp(tis,'m'))+(tis>=2&&tis<=4?'tisíce':'tisíc');
-  if(kor)out+=grp(kor,'f');
+  if(mil)out.push(mil===1?'jeden':grp(mil,'m'),mil===1?'milion':mil>=2&&mil<=4?'miliony':'milionů');
+  if(tis)out.push(tis===1?'jeden':grp(tis,'m'),tis>=2&&tis<=4?'tisíce':'tisíc');
+  if(kor)out.push(grp(kor,'f'));
   const kc=n===1?'koruna':(n>=2&&n<=4)?'koruny':'korun';
-  return out+' '+kc+(hal?' '+hal+' haléřů':'');
+  return out.join(' ')+' '+kc+(hal?' '+hal+' haléřů':'');
 }
 
 /* ---------- pdfMake ---------- */
