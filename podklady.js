@@ -34,6 +34,15 @@ const D=[
 ul(['Stačí státní aplikace zdarma v mobilu nebo tabletu, pokladna není nutná.','Účtenka se tiskne jen na přání zákazníka.'])+
 '<p class="note">Shrnutí sestaveno 11. 12. 2026 z Metodiky SH ČMS (6. 11. 2026) a odpovědi GFŘ. Před rozhodnutím ověřit aktuální stav na eet.gov.cz.</p>'},
 
+{id:'eetprez',tab:'eet',title:'EET 2027 – podklad pro výroční schůzi SDH Vlkov',desc:'Shrnutí EET pro náš sbor, stav pokladny 2026, scénáře pro rok 2027, doporučení a návrh usnesení (PDF, 4 strany, prosinec 2026).',file:'EET 2027 - podklad pro vyrocni schuzi SDH Vlkov.pdf',html:
+'<p>Čtyřstránkový podklad pro výroční schůzi (stav knihy k 11. 12. 2026). Celý dokument, včetně grafů, si stáhněte tlačítkem Stáhnout originál.</p>'+ul([
+'Od 1. 1. 2027 platí nová evidence tržeb, týká se jen tržeb z podnikání. Příspěvky, dary, tržby z akcí a občerstvení na vlastních akcích se neevidují.',
+'Sporná je jen <b>klubovna</b>: v roce 2026 vynesla <b>271 780 Kč</b>, tedy 90,6 % avizované hranice drobné činnosti 300 000 Kč. Rezerva je 28 220 Kč, tj. růst o 10,4 %.',
+'Při stejném provozu zůstaneme pod hranicí, ale těsně. Zdražení nebo víc otevřených víkendů ji může překročit.',
+'Správné zařazení tržeb je zásadní: pouť (98 894 Kč) se vede jako tržba z akce, ne klubovny.',
+'Doporučení: hlídat měsíční součet, při 240 000 Kč v roce 2027 svolat výbor a rozhodnout o přípravě evidence, zjistit u OSH přesná pravidla.'
+])+'<p class="note">Shrnutí pro diskusi, ne právní ani daňové poradenství. Hranici stanoví až metodický pokyn Finanční správy.</p>'},
+
 {id:'eetmet',tab:'eet',title:'Metodika SH ČMS pro EET 2027',desc:'Kdy sbor od 1. 1. 2027 eviduje tržby a kdy ne: hlavní a vedlejší činnost, drobná činnost, přehled příjmů (ekonomický úsek SH ČMS, 6. 11. 2026).',file:'Metodika SH ČMS pro EET _2027.pdf',html:
 '<p>Nová podoba elektronické evidence tržeb (EET 2.0) nabývá účinnosti 1. ledna 2027. Pro neziskové organizace platí:</p>'+ul([
 'EET se vztahuje i na podnikající neziskové subjekty (veřejně prospěšné poplatníky), patří sem i pobočné spolky SH ČMS – SDH, OSH, KSH.',
@@ -191,7 +200,7 @@ const LIMIT=300000;
 function eetStat(){
   const P=window.PK;if(!P||!P.entries||!P.money)return null;
   const y=String(new Date().getFullYear());let k=0,a=0;
-  P.entries.forEach(e=>{if(e.type!=='in'||String(e.date||'').slice(0,4)!==y)return;const v=Number(e.amount)||0;if(e.cat==='Tržba klubovna')k+=v;else if(e.cat==='Tržba akce')a+=v;});
+  P.entries.forEach(e=>{if(e.type!=='in'||String(e.date||'').slice(0,4)!==y)return;const v=Number(e.amount)||0;if(e.cat==='Tržba klubovna'){if(!e.kasirka)k+=v;}else if(e.cat==='Tržba akce')a+=v;});
   return {y,k,a,m:P.money};
 }
 function eetUpdate(){
