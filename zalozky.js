@@ -721,7 +721,7 @@ function lawsHTML(){
   ${L('Zákon č. 235/2004 Sb., o dani z přidané hodnoty','https://www.zakonyprolidi.cz/cs/2004-235',[
     'Sbor není plátcem DPH. Plátcem by se stal, kdyby jeho obrat přesáhl 2 000 000 Kč za kalendářní rok (stav od 1. 1. 2025). Kontrolu obratu ukazuje záložka Kontrola evidence.'])}
   ${L('Evidence tržeb','https://www.financnisprava.cz',[
-    'Elektronická evidence tržeb (EET) byla zrušena k 1. 1. 2023 – tržby se neevidují online, ale každá tržba musí mít doklad a zápis v pokladní knize.'])}
+    'Původní elektronická evidence tržeb (EET 1.0) byla zrušena k 1. 1. 2023. Od 1. 1. 2027 se vrací jako EET 2.0 (zákon č. 180/2026 Sb.) – spolků se týká jen u tržeb z podnikání nad hranicí drobné vedlejší činnosti, viz záložka EET. Do té doby i potom musí mít každá tržba doklad a zápis v pokladní knize.'])}
 
   ${S('4. Živnostenská oprávnění sboru')}
   ${L('Zákon č. 455/1991 Sb., živnostenský zákon','https://www.zakonyprolidi.cz/cs/1991-455',[

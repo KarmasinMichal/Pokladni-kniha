@@ -22,7 +22,7 @@ const D=[
 ])+
 '<h3>SDH Vlkov</h3>'+ul([
 'Tržby z akcí (pouť, Dětský den, Masopust, ples, divadlo) – hlavní činnost, mimo EET.',
-'Klubovna – prodej o víkendech, sbor má živnostenský list. Může být posouzena jako podnikání. Roční tržby klubovny v roce 2026 jsou přibližně <b>395 570 Kč</b> (268 349 Kč vložených do pokladny a 127 217 Kč zaplacených z kasírky klubovny přímo dodavatelům), tedy <b>nad</b> avizovanou hranicí 300 000 Kč. Pokud se klubovna posoudí jako podnikání a ne jako hlavní činnost, bude se od roku 2027 evidovat.',
+'Klubovna – prodej o víkendech, sbor má živnostenský list. Může být posouzena jako podnikání. Roční tržby klubovny v roce 2026 jsou přibližně <b>389 670 Kč</b> (268 349 Kč vložených do pokladny a 121 323 Kč zaplacených z kasírky klubovny přímo dodavatelům), tedy <b>nad</b> avizovanou hranicí 300 000 Kč. Pokud se klubovna posoudí jako podnikání a ne jako hlavní činnost, bude se od roku 2027 evidovat.',
 
 'Hranice je překročena: <b>hlídat roční součet tržeb klubovny</b>, zjistit u OSH nebo Finanční správy, zda klubovna spadá pod hlavní činnost, a po zveřejnění metodického pokynu GFŘ znovu posoudit.',
 'V popisu tržeb klubovny uvádět účel (trénink mládeže a mužů, občerstvení diváků, schůze členů) – podporuje to, že jde o hlavní činnost.'
@@ -33,16 +33,16 @@ const D=[
 'Tržby odesílat průběžně; při výpadku spojení bezodkladně po odstranění příčiny, nejpozději do 48 hodin. Storna se evidují jako záporné tržby.'
 ])+
 ul(['Stačí státní aplikace zdarma v mobilu nebo tabletu, pokladna není nutná.','Účtenka se tiskne jen na přání zákazníka.'])+
-'<p class="note">Shrnutí sestaveno 11. 12. 2026 z Metodiky SH ČMS (6. 11. 2026) a odpovědi GFŘ. Před rozhodnutím ověřit aktuální stav na eet.gov.cz.</p>'},
+'<p class="note">Shrnutí aktualizováno 12. 12. 2026 z Metodiky SH ČMS (6. 11. 2026) a odpovědi GFŘ. Před rozhodnutím ověřit aktuální stav na eet.gov.cz.</p>'},
 
 {id:'eetprez',tab:'eet',title:'EET 2027 – podklad pro výroční schůzi SDH Vlkov',desc:'Shrnutí EET pro náš sbor, stav pokladny 2026, scénáře pro rok 2027, doporučení a návrh usnesení (PDF, 4 strany, prosinec 2026).',file:'EET 2027 - podklad pro vyrocni schuzi SDH Vlkov.pdf',html:
-'<p>Čtyřstránkový podklad pro výroční schůzi (stav knihy k 11. 12. 2026). Celý dokument, včetně grafů, si stáhněte tlačítkem Stáhnout originál.</p>'+ul([
+'<p>Čtyřstránkový podklad pro výroční schůzi (stav knihy k 12. 12. 2026). Celý dokument, včetně grafů, si stáhněte tlačítkem Stáhnout originál.</p>'+ul([
 'Od 1. 1. 2027 platí nová evidence tržeb, týká se jen tržeb z podnikání. Příspěvky, dary, tržby z akcí a občerstvení na vlastních akcích se neevidují.',
-'Sporná je jen <b>klubovna</b>: v roce 2026 vynesla přibližně <b>395 570 Kč</b> (268 349 Kč vložených do pokladny a 127 217 Kč zaplacených přímo z kasírky), tedy <b>132 %</b> avizované hranice drobné činnosti 300 000 Kč.',
-'Při stejném provozu hranici překročíme a klubovnu budeme muset evidovat, pokud se neprokáže, že jde o hlavní činnost sboru. I bez srpnových žlutých plateb bychom byli na 370 200 Kč.',
+'Sporná je jen <b>klubovna</b>: v roce 2026 vynesla přibližně <b>389 670 Kč</b> (268 349 Kč vložených do pokladny a 121 323 Kč zaplacených přímo z kasírky), tedy <b>130 %</b> avizované hranice drobné činnosti 300 000 Kč.',
+'Při stejném provozu hranici překročíme a klubovnu budeme muset evidovat, pokud se neprokáže, že jde o hlavní činnost sboru. I bez srpnových žlutých plateb bychom byli na 364 300 Kč.',
 'Důležité je správné zařazení tržeb: pouť (98 894 Kč vložených do pokladny) se vede jako tržba z akce, ale část plateb z kasírky v srpnu s ní souvisí (pivo na pouť 45 187 Kč se hradilo z půjčky a ze zálohy V-046).',
 'Doporučení: zjistit u OSH a Finanční správy, zda klubovna spadá pod hlavní činnost, a připravit evidenci (daňová schránka, certifikát, aplikace v mobilu, školení obsluhy).'
-])+'<p class="note">Shrnutí pro diskusi, ne právní ani daňové poradenství. Hranici stanoví až metodický pokyn Finanční správy.</p>'},
+])+'<p class="note">Shrnutí pro diskusi, ne právní ani daňové poradenství. Hranici stanoví až metodický pokyn Finanční správy, který k 12. 12. 2026 zatím nevyšel.</p>'},
 
 {id:'eetmet',tab:'eet',title:'Metodika SH ČMS pro EET 2027',desc:'Kdy sbor od 1. 1. 2027 eviduje tržby a kdy ne: hlavní a vedlejší činnost, drobná činnost, přehled příjmů (ekonomický úsek SH ČMS, 6. 11. 2026).',file:'Metodika SH ČMS pro EET _2027.pdf',html:
 '<p>Nová podoba elektronické evidence tržeb (EET 2.0) nabývá účinnosti 1. ledna 2027. Pro neziskové organizace platí:</p>'+ul([
