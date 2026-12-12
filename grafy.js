@@ -76,6 +76,7 @@ function init(){
     '#tabCharts .gr-row b{display:block}#tabCharts .gr-row span{color:var(--muted);font-size:13px}#tabCharts .gr-row .btn{white-space:nowrap}'+
     '#tabCharts .gr-ctl{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;margin:8px 0 12px}#tabCharts .gr-ctl .f{min-width:150px;grid-column:auto}'+
     '#tabCharts .gr-ctl label.chk{display:inline-flex;gap:6px;align-items:center;font-size:14px;cursor:pointer}'+
+    '#tabCharts .gr-ctl label.chk{white-space:nowrap;margin:0}#tabCharts .gr-ctl label.chk input{width:auto;flex:none;margin:0}body[data-tab="charts"] #kasLegend{display:none!important}'+
     '#tabCharts .gr-sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:14px}'+
     '#tabCharts .gr-tile{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--surface)}'+
     '#tabCharts .gr-tile .l{font-size:12.5px;color:var(--muted)}#tabCharts .gr-tile .v{font-size:20px;font-weight:600;margin-top:2px}'+
