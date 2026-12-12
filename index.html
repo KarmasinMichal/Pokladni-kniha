@@ -102,7 +102,7 @@ body[data-tab]:not([data-tab="book"]) .tab-book{display:none!important}
 .authbar .who{color:var(--ink)}
 body.locked .gated{display:none!important}
 body.basic #mainTabs,body.basic #extraTabs,body.basic #printBtn,body.basic #pdfBtn{display:none!important}
-body.basic .pk-search,body.basic #rows .att,body.basic #rcptAllBtn,body.basic [data-rcpt],body.basic [data-file]{display:none!important}
+body.basic .pk-search,body.basic .kasflt,body.basic #rows .att,body.basic #rcptAllBtn,body.basic [data-rcpt],body.basic [data-file]{display:none!important}
 body.ro .owner-only{display:none!important}
 #gate{display:none}
 body.locked #gate{display:block}
@@ -222,7 +222,7 @@ textarea{font:inherit;color:var(--ink);background:var(--paper);border:1px solid 
     </div>
     <div class="actions" style="margin:0">
       <button class="btn primary" id="printBtn" type="button">Vytisknout</button>
-      <button class="btn" id="pdfBtn" type="button">Uložit PDF</button> <label style="display:inline-flex;align-items:center;gap:6px;font-size:14px;margin-left:6px;cursor:pointer"><input type="checkbox" id="noKasChk" onchange="window.pkNoKas=this.checked;if(this.checked){window.pkOnlyKas=false;document.getElementById('onlyKasChk').checked=false}"> Bez žlutých zápisů v tisku</label> <label style="display:inline-flex;align-items:center;gap:6px;font-size:14px;margin-left:6px;cursor:pointer"><input type="checkbox" id="onlyKasChk" onchange="window.pkOnlyKas=this.checked;if(this.checked){window.pkNoKas=false;document.getElementById('noKasChk').checked=false}"> Jen žluté zápisy v tisku</label>
+      <button class="btn" id="pdfBtn" type="button">Uložit PDF</button> <label class="kasflt" style="display:inline-flex;align-items:center;gap:6px;font-size:14px;margin-left:6px;cursor:pointer"><input type="checkbox" id="noKasChk" onchange="window.pkNoKas=this.checked;if(this.checked){window.pkOnlyKas=false;document.getElementById('onlyKasChk').checked=false}"> Bez žlutých zápisů v tisku</label> <label class="kasflt" style="display:inline-flex;align-items:center;gap:6px;font-size:14px;margin-left:6px;cursor:pointer"><input type="checkbox" id="onlyKasChk" onchange="window.pkOnlyKas=this.checked;if(this.checked){window.pkNoKas=false;document.getElementById('noKasChk').checked=false}"> Jen žluté zápisy v tisku</label>
           </div>
   </div>
   <div class="catnote gated tab-book" id="catNote" hidden></div>
