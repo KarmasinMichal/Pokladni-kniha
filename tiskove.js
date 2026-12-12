@@ -135,6 +135,6 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 
 /* ---------- pořadí záložek: práce -> výstupy -> daně -> podklady -> kontrola ---------- */
-(function(){const ORDER=['book','people','debts','assets','forms','print','tax','docs','reg','laws','check'];
+(function(){const ORDER=['book','people','debts','assets','forms','print','charts','tax','docs','reg','laws','check'];
 function sortTabs(){const m=document.getElementById('mainTabs');if(!m)return;const bs=[...m.children];const key=b=>{const i=ORDER.indexOf(b.dataset&&b.dataset.t);return i<0?99:i};const s=bs.slice().sort((a,b)=>key(a)-key(b));if(s.every((b,i)=>b===bs[i]))return;s.forEach(b=>m.appendChild(b))}
 const m=document.getElementById('mainTabs');if(m)new MutationObserver(sortTabs).observe(m,{childList:true});sortTabs();document.addEventListener('DOMContentLoaded',sortTabs);window.addEventListener('load',sortTabs)})();
