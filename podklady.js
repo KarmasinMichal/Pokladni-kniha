@@ -251,7 +251,7 @@ function markKas(){
   const ids=new Set(P.entries.filter(e=>e.kasirka).map(e=>e.id));
   document.querySelectorAll('#rows tr').forEach(tr=>{const b=tr.querySelector('[data-edit],[data-rcpt]');const id=b&&(b.dataset.edit||b.dataset.rcpt);tr.classList.toggle('pk-kas',!!id&&ids.has(id))});
   const t=document.getElementById('bookTable');
-  if(t&&ids.size&&!document.getElementById('kasLegend')){const l=document.createElement('div');l.id='kasLegend';l.innerHTML='<i></i>Žlutě jsou zápisy doplněné 11. 12. 2026 z dokladů zaplacených z kasírky klubovny (výdaj a k němu příjem z kasírky – stav pokladny se nemění).';const w=t.parentElement;w.parentElement.insertBefore(l,w)}
+  if(t&&ids.size&&!document.getElementById('kasLegend')){const l=document.createElement('div');l.id='kasLegend';l.innerHTML='<i></i>Žlutě jsou zápisy zaplacené z kasírky klubovny (výdaj a k němu příjem z kasírky – stav pokladny se nemění).';const w=t.parentElement;w.parentElement.insertBefore(l,w)}
 }
 function kasInit(){
   const rows=document.getElementById('rows');if(!rows)return false;

@@ -204,6 +204,7 @@ textarea{font:inherit;color:var(--ink);background:var(--paper);border:1px solid 
       <div class="f s4"><label for="fAmt">Částka (Kč)</label><input id="fAmt" inputmode="decimal" placeholder="0,00"></div>
       <div class="f s4"><label for="fCat">Kategorie</label><select id="fCat"><option value="">— bez kategorie —</option><option>Tržba klubovna</option><option>Tržba akce</option><option>Nákupy občerstvení</option><option>Pivo</option><option>Vybavení klubovna</option><option>Poplatky</option><option>Vybavení hasiči</option><option>Zálohy</option><option>Dary</option><option>Členské příspěvky</option><option>Dotace</option></select></div>
       <div class="f s8"><label for="fParty" id="fPartyLbl">Přijato od</label><select id="fParty"><option value="">— vyberte —</option></select></div>
+      <div class="f s12" id="fKasWrap"><label style="display:flex;gap:10px;align-items:center;cursor:pointer;padding:9px 12px;border:1px solid #e0c95a;background:#fff3b0;border-radius:8px;font-weight:600;color:#5c4a00"><input type="checkbox" id="fKas" style="width:18px;height:18px"> Placeno z kasírky klubovny (zápis bude žlutý, příjem z kasírky se doplní sám)</label></div>
 <div class="f s12"><label for="fSup">Dodavatel (IČO nebo název firmy – vyhledá se v ARES, nepovinné)</label><div style="display:flex;gap:8px"><input id="fSup" placeholder="např. 26450691 nebo Makro" autocomplete="off"><button class="btn" id="fSupBtn" type="button">Hledat v ARES</button></div><div class="supres" id="fSupRes"></div><div id="fSupSel"></div></div>
 <div class="f s8"><label for="fFile">Faktura nebo doklad (PDF nebo fotka, nejvýš 5 MB)</label><input type="file" id="fFile" accept="application/pdf,image/*" multiple><div class="att" id="fFiles"></div></div>
     </div>
@@ -425,8 +426,8 @@ const tot=catOn?`<span>Příjmy: <b>${money(t.inc)}</b></span><span>Výdaje: <b>
 }
 
 /* ---------- formulář ---------- */
-function setType(t){type=t;$('fPartyLbl').textContent=t==='in'?'Přijato od':'Vyplaceno komu';$('tIn').setAttribute('aria-pressed',t==='in');$('tOut').setAttribute('aria-pressed',t==='out');if(!editing&&!$('fDoc').dataset.touched)$('fDoc').value=nextDoc(t,$('fDate').value)}
-function resetForm(){editing=null;$('fText').value='';$('fCat').value='';if(window.pkSetParty)window.pkSetParty('');else $('fParty').value='';$('fSup').value='';$('fSupRes').innerHTML='';formSupplier=null;renderSup();$('fAmt').value='';$('fDoc').dataset.touched='';$('fDate').value=today();$('saveBtn').textContent='Zapsat';$('cancelBtn').hidden=true;$('formTitle').textContent='Nový zápis';$('fFile').value='';formFiles=[];formRemoved=[];renderFormFiles();setType(type)}
+function setType(t){type=t;if($('fKasWrap')){$('fKasWrap').hidden=(t!=='out');if(t!=='out')$('fKas').checked=false}$('fPartyLbl').textContent=t==='in'?'Přijato od':'Vyplaceno komu';$('tIn').setAttribute('aria-pressed',t==='in');$('tOut').setAttribute('aria-pressed',t==='out');if(!editing&&!$('fDoc').dataset.touched)$('fDoc').value=nextDoc(t,$('fDate').value)}
+function resetForm(){editing=null;$('fKas').checked=false;$('fText').value='';$('fCat').value='';if(window.pkSetParty)window.pkSetParty('');else $('fParty').value='';$('fSup').value='';$('fSupRes').innerHTML='';formSupplier=null;renderSup();$('fAmt').value='';$('fDoc').dataset.touched='';$('fDate').value=today();$('saveBtn').textContent='Zapsat';$('cancelBtn').hidden=true;$('formTitle').textContent='Nový zápis';$('fFile').value='';formFiles=[];formRemoved=[];renderFormFiles();setType(type)}
 $('tIn').onclick=()=>setType('in');$('tOut').onclick=()=>setType('out');
 $('fDoc').oninput=()=>{$('fDoc').dataset.touched='1'};
 $('fDate').onchange=()=>{if(!editing&&!$('fDoc').dataset.touched)$('fDoc').value=nextDoc(type,$('fDate').value)};
@@ -458,7 +459,13 @@ if(formSupplier)e.supplier=formSupplier; else delete e.supplier;
     finally{btn.disabled=false;btn.textContent=lbl}
   }
   if(files.length)e.files=files; else delete e.files;
-  await putEntry(e); toast(wasEditing?'Změny uloženy':'Zapsáno'); resetForm();
+  const kasOn=type==='out'&&$('fKas').checked;
+  if(kasOn)e.kasirka=true; else delete e.kasirka;
+  await putEntry(e);
+  if(kasOn&&!wasEditing){
+    const pe={id:'e_'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),date,doc:nextDoc('in',date),text:'Hotovost z kasírky klubovny na úhradu '+e.doc+' ('+text.slice(0,90)+')',type:'in',amount:amt,cat:'Tržba klubovna',party:'SDH Vlkov',kasirka:true,created:Date.now()+1};
+    await putEntry(pe);
+  } toast(wasEditing?'Změny uloženy':(kasOn?'Zapsáno žlutě i s příjmem z kasírky':'Zapsáno')); resetForm();
   if(removed.length&&cloud&&cloud.deleteFile)for(const id of removed){try{await cloud.deleteFile(id)}catch(x){}}
 };
 $('fFiles').onclick=ev=>{
@@ -476,7 +483,7 @@ $('rows').onclick=ev=>{
   const fb=ev.target.closest('[data-file]');if(fb){openFile(fb.dataset.file,fb.dataset.name);return}
   const ed=ev.target.closest('[data-edit]'), dl=ev.target.closest('[data-del]');
   if(ed){const e=entries.find(x=>x.id===ed.dataset.edit);if(!e)return;editing=e.id;type=e.type;setType(e.type);
-    $('fDate').value=e.date;$('fDoc').value=e.doc;$('fCat').value=e.cat||'';if(window.pkSetParty)window.pkSetParty(e.party||'');else $('fParty').value=e.party||'';formSupplier=e.supplier||null;$('fSup').value='';$('fSupRes').innerHTML='';renderSup();$('fText').value=e.text;$('fAmt').value=String(e.amount).replace('.',',');$('fFile').value='';formFiles=[...(e.files||[])];formRemoved=[];renderFormFiles();$('formMsg').textContent='';
+    $('fKas').checked=!!e.kasirka;$('fDate').value=e.date;$('fDoc').value=e.doc;$('fCat').value=e.cat||'';if(window.pkSetParty)window.pkSetParty(e.party||'');else $('fParty').value=e.party||'';formSupplier=e.supplier||null;$('fSup').value='';$('fSupRes').innerHTML='';renderSup();$('fText').value=e.text;$('fAmt').value=String(e.amount).replace('.',',');$('fFile').value='';formFiles=[...(e.files||[])];formRemoved=[];renderFormFiles();$('formMsg').textContent='';
     $('saveBtn').textContent='Uložit změny';$('cancelBtn').hidden=false;$('formTitle').textContent='Úprava zápisu';window.scrollTo({top:0,behavior:'smooth'});$('fText').focus({preventScroll:true})}
   if(dl){const e=entries.find(x=>x.id===dl.dataset.del);const nf=e&&e.files?e.files.length:0;if(e&&confirm('Smazat zápis „'+e.text+'“ ('+money(e.amount)+')'+(nf?' včetně přiložených souborů ('+nf+')':'')+'?')){const fl=e.files||[];removeEntry(e.id).then(async()=>{if(cloud&&cloud.deleteFile)for(const f of fl){try{await cloud.deleteFile(f.id)}catch(x){}}});toast('Smazáno')}}
 };
