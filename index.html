@@ -221,7 +221,7 @@ textarea{font:inherit;color:var(--ink);background:var(--paper);border:1px solid 
     </div>
     <div class="actions" style="margin:0">
       <button class="btn primary" id="printBtn" type="button">Vytisknout</button>
-      <button class="btn" id="pdfBtn" type="button">Uložit PDF</button>
+      <button class="btn" id="pdfBtn" type="button">Uložit PDF</button> <label style="display:inline-flex;align-items:center;gap:6px;font-size:14px;margin-left:6px;cursor:pointer"><input type="checkbox" id="noKasChk" onchange="window.pkNoKas=this.checked"> Bez žlutých zápisů v tisku</label>
           </div>
   </div>
   <div class="catnote gated tab-book" id="catNote" hidden></div>
@@ -348,8 +348,8 @@ const sorted=()=>[...entries].sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.cr
 function inPeriod(e,p){return p==='all'||e.date.startsWith(p)}
 function before(e,p){return p!=='all'&&e.date<p}
 function periodLabel(p){if(p==='all')return'Celé období';if(p.length===4)return'Rok '+p;const[y,m]=p.split('-');return MONTHS[+m-1].replace(/^./,c=>c.toUpperCase())+' '+y}
-function compute(p){
-  const all=sorted(); let open=+settings.opening||0;
+function compute(p,nk){
+  const all=sorted().filter(e=>!(nk&&window.pkNoKas&&e.kasirka)); let open=+settings.opening||0;
   all.forEach(e=>{if(before(e,p))open+=e.type==='in'?e.amount:-e.amount});
   let bal=open,inc=0,out=0; const rows=[];
   all.forEach(e=>{if(!inPeriod(e,p))return; if(e.type==='in'){bal+=e.amount;inc+=e.amount}else{bal-=e.amount;out+=e.amount} rows.push({e,bal})});
@@ -403,7 +403,7 @@ const vis=shown(c.rows), t=sumsOf(vis);
   if(window.PK&&window.PK.onRender)try{window.PK.onRender()}catch(x){console.error(x)}
 }
 function sheetHTML(){
-const c=compute(period); const s=settings, catOn=catF!=='all';
+const c=compute(period,true); const s=settings, catOn=catF!=='all';
 const vis=shown(c.rows), t=sumsOf(vis), cols=catOn?6:7;
 const rows=vis.map(({e,bal},i)=>`<tr><td>${i+1}</td><td>${czDate(e.date)}</td><td>${esc(e.doc)}</td><td>${esc(e.text)}</td><td class="n in">${e.type==='in'?money(e.amount):''}</td><td class="n out">${e.type==='out'?money(e.amount):''}</td>${catOn?'':`<td class="n">${money(bal)}</td>`}</tr>`).join('')
 ||`<tr><td colspan="${cols}" style="text-align:center;padding:14pt">Žádné zápisy</td></tr>`;
@@ -501,7 +501,7 @@ function loadPdf(){if(window.pdfMake&&window.pdfMake.vfs)return Promise.resolve(
   pdfLib=loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.10/pdfmake.min.js').then(()=>loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.10/vfs_fonts.js')).catch(e=>{pdfLib=null;throw e});return pdfLib}
 const isTouch=()=>window.matchMedia&&window.matchMedia('(pointer:coarse)').matches;
 function pdfDoc(){
-const c=compute(period), s=settings, m=v=>money(v).replace(/\u202F/g,'\u00A0'), catOn=catF!=='all';
+const c=compute(period,true), s=settings, m=v=>money(v).replace(/\u202F/g,'\u00A0'), catOn=catF!=='all';
 const vis=shown(c.rows), t=sumsOf(vis), cols=catOn?6:7;
   const H=(t,al)=>({text:t,bold:true,fillColor:'#E9EEEC',fontSize:8.5,alignment:al||'left'});
   const R=t=>({text:t,alignment:'right',noWrap:true});
