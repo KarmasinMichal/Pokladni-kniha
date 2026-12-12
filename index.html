@@ -460,7 +460,7 @@ if(formSupplier)e.supplier=formSupplier; else delete e.supplier;
   }
   if(files.length)e.files=files; else delete e.files;
   const kasOn=type==='out'&&$('fKas').checked;
-  if(kasOn)e.kasirka=true; else delete e.kasirka;
+  if(type==='out'){if(kasOn)e.kasirka=true; else delete e.kasirka}
   await putEntry(e);
   if(kasOn&&!wasEditing){
     const pe={id:'e_'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),date,doc:nextDoc('in',date),text:'Hotovost z kasírky klubovny na úhradu '+e.doc+' ('+text.slice(0,90)+')',type:'in',amount:amt,cat:'Tržba klubovna',party:'SDH Vlkov',kasirka:true,created:Date.now()+1};
