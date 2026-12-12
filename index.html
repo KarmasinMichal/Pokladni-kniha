@@ -222,7 +222,7 @@ textarea{font:inherit;color:var(--ink);background:var(--paper);border:1px solid 
     </div>
     <div class="actions" style="margin:0">
       <button class="btn primary" id="printBtn" type="button">Vytisknout</button>
-      <button class="btn" id="pdfBtn" type="button">Uložit PDF</button> <label style="display:inline-flex;align-items:center;gap:6px;font-size:14px;margin-left:6px;cursor:pointer"><input type="checkbox" id="noKasChk" onchange="window.pkNoKas=this.checked"> Bez žlutých zápisů v tisku</label>
+      <button class="btn" id="pdfBtn" type="button">Uložit PDF</button> <label style="display:inline-flex;align-items:center;gap:6px;font-size:14px;margin-left:6px;cursor:pointer"><input type="checkbox" id="noKasChk" onchange="window.pkNoKas=this.checked;if(this.checked){window.pkOnlyKas=false;document.getElementById('onlyKasChk').checked=false}"> Bez žlutých zápisů v tisku</label> <label style="display:inline-flex;align-items:center;gap:6px;font-size:14px;margin-left:6px;cursor:pointer"><input type="checkbox" id="onlyKasChk" onchange="window.pkOnlyKas=this.checked;if(this.checked){window.pkNoKas=false;document.getElementById('noKasChk').checked=false}"> Jen žluté zápisy v tisku</label>
           </div>
   </div>
   <div class="catnote gated tab-book" id="catNote" hidden></div>
@@ -350,7 +350,7 @@ function inPeriod(e,p){return p==='all'||e.date.startsWith(p)}
 function before(e,p){return p!=='all'&&e.date<p}
 function periodLabel(p){if(p==='all')return'Celé období';if(p.length===4)return'Rok '+p;const[y,m]=p.split('-');return MONTHS[+m-1].replace(/^./,c=>c.toUpperCase())+' '+y}
 function compute(p,nk){
-  const all=sorted().filter(e=>!(nk&&window.pkNoKas&&e.kasirka)); let open=+settings.opening||0;
+  const all=sorted().filter(e=>!(nk&&((window.pkNoKas&&e.kasirka)||(window.pkOnlyKas&&!e.kasirka)))); let open=+settings.opening||0;
   all.forEach(e=>{if(before(e,p))open+=e.type==='in'?e.amount:-e.amount});
   let bal=open,inc=0,out=0; const rows=[];
   all.forEach(e=>{if(!inPeriod(e,p))return; if(e.type==='in'){bal+=e.amount;inc+=e.amount}else{bal-=e.amount;out+=e.amount} rows.push({e,bal})});
