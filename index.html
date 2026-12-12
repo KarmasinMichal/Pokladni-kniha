@@ -137,6 +137,7 @@ textarea{font:inherit;color:var(--ink);background:var(--paper);border:1px solid 
   #sheet{display:block}
   .sh thead{display:table-header-group}
   .sh tr{break-inside:avoid}
+  .sh tr.kas td{background:#fff3b0!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 </style>
 </head>
@@ -405,7 +406,7 @@ const vis=shown(c.rows), t=sumsOf(vis);
 function sheetHTML(){
 const c=compute(period,true); const s=settings, catOn=catF!=='all';
 const vis=shown(c.rows), t=sumsOf(vis), cols=catOn?6:7;
-const rows=vis.map(({e,bal},i)=>`<tr><td>${i+1}</td><td>${czDate(e.date)}</td><td>${esc(e.doc)}</td><td>${esc(e.text)}</td><td class="n in">${e.type==='in'?money(e.amount):''}</td><td class="n out">${e.type==='out'?money(e.amount):''}</td>${catOn?'':`<td class="n">${money(bal)}</td>`}</tr>`).join('')
+const rows=vis.map(({e,bal},i)=>`<tr${e.kasirka?' class="kas"':''}><td>${i+1}</td><td>${czDate(e.date)}</td><td>${esc(e.doc)}</td><td>${esc(e.text)}</td><td class="n in">${e.type==='in'?money(e.amount):''}</td><td class="n out">${e.type==='out'?money(e.amount):''}</td>${catOn?'':`<td class="n">${money(bal)}</td>`}</tr>`).join('')
 ||`<tr><td colspan="${cols}" style="text-align:center;padding:14pt">Žádné zápisy</td></tr>`;
 const openRow=catOn?'':`<tr><td></td><td colspan="5"><i>Počáteční stav</i></td><td class="n">${money(c.open)}</td></tr>`;
 const foot=catOn?`<tr><td colspan="4">Celkem za období a kategorii</td><td class="n">${money(t.inc)}</td><td class="n">${money(t.out)}</td></tr>`
@@ -509,7 +510,7 @@ const vis=shown(c.rows), t=sumsOf(vis), cols=catOn?6:7;
   const head=[H('Č.'),H('Datum'),H('Doklad'),H('Text'),H('Příjem','right'),H('Výdaj','right')]; if(!catOn)head.push(H('Zůstatek','right'));
   const body=[head];
   if(!catOn)body.push(['',{text:'Počáteční stav',italics:true,colSpan:5},'','','','',R(m(c.open))]);
-  vis.forEach(({e,bal},i)=>{const r=[String(i+1),{text:czDate(e.date),noWrap:true},e.doc||'',e.text||'',R(e.type==='in'?m(e.amount):''),R(e.type==='out'?m(e.amount):'')];if(!catOn)r.push(R(m(bal)));body.push(r)});
+  vis.forEach(({e,bal},i)=>{const r=[String(i+1),{text:czDate(e.date),noWrap:true},e.doc||'',e.text||'',R(e.type==='in'?m(e.amount):''),R(e.type==='out'?m(e.amount):'')];if(!catOn)r.push(R(m(bal)));if(e.kasirka)for(let k=0;k<r.length;k++){r[k]=typeof r[k]==='string'?{text:r[k],fillColor:'#FFF3B0'}:Object.assign({},r[k],{fillColor:'#FFF3B0'})}body.push(r)});
   if(!vis.length)body.push([{text:'Žádné zápisy',colSpan:cols,alignment:'center',margin:[0,6]},...Array(cols-1).fill('')]);
   if(catOn)body.push([{...F('Celkem za období a kategorii'),colSpan:4},'','','',F(m(t.inc),'right'),F(m(t.out),'right')]);
   else body.push([{...F('Celkem za období'),colSpan:4},'','','',F(m(c.inc),'right'),F(m(c.out),'right'),F(m(c.end),'right')]);
